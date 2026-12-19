@@ -82,7 +82,7 @@ onAuthStateChanged(auth,async u=>{
 });
 function loginUI(){
   const o=document.createElement("div");o.className="ov";o.id="login";
-  o.innerHTML=`<div style="margin-top:8vh"><span class="q" style="width:56px;height:56px;font-size:26px">Q</span></div><h1 style="margin:0">Qurio</h1>
+  o.innerHTML=`<div style="margin-top:8vh"><button class="q" id="qa" style="width:56px;height:56px;font-size:26px">Q</button></div><h1 style="margin:0">Qurio</h1>
   <div class="s">এডমিনের দেওয়া তথ্য দিয়ে ঢুকুন</div>
   <input id="ln" placeholder="নাম"><input id="lp" placeholder="ফোন নাম্বার" inputmode="tel"><input id="la" placeholder="বয়স" inputmode="numeric">
   <div class="err" id="le"></div><button class="p" id="lb">ঢুকুন</button>`;
