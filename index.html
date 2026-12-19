@@ -87,6 +87,7 @@ function loginUI(){
   <input id="ln" placeholder="নাম"><input id="lp" placeholder="ফোন নাম্বার" inputmode="tel"><input id="la" placeholder="বয়স" inputmode="numeric">
   <div class="err" id="le"></div><button class="p" id="lb">ঢুকুন</button>`;
   document.body.appendChild(o);
+  $("qa").onclick=adminUI;
   $("lb").onclick=async()=>{
     const n=$("ln").value.trim(),p=$("lp").value.replace(/\D/g,""),a=$("la").value.trim(),e=$("le");e.textContent="";
     if(!n||!p||!a){e.textContent="সব ঘর পূরণ করুন";return}
