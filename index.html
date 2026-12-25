@@ -93,11 +93,27 @@ table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px
 .cbox{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--p2);border:1px solid var(--line)}
 .ov.adm>*{max-width:980px}.pwtxt{font-family:monospace;background:var(--them);padding:2px 6px;border-radius:6px}
 .ov{z-index:70}.q img,.big0 img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:26px 14px 6px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.st{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:70px;cursor:pointer;position:relative;animation:in .35s both}.st .s{max-width:70px;text-align:center}
+.nb{position:absolute;top:-22px;left:50%;transform:translateX(-50%);max-width:92px;background:var(--them);border:1px solid var(--line);padding:4px 9px;border-radius:14px;font-size:11px;line-height:1.25;text-align:center;z-index:2;word-break:break-word;animation:pop .3s;box-shadow:var(--sh)}
+.nb:after{content:"";position:absolute;bottom:-5px;left:12px;width:8px;height:8px;background:var(--them);border-right:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg);border-radius:0 0 3px 0}
+.nb.ph{color:var(--mute)}.nb.gap{display:none}
+.ring{padding:3px;border-radius:50%;border:2.5px solid transparent;transition:.3s}.ring .av{width:54px;height:54px}.ring.on{border-color:#22c55e}.ring.has{border-color:#f5b400}.ring.has.on{border-color:#22c55e;box-shadow:0 0 0 2px rgba(245,180,0,.55)}
+.ib.pf{padding:2px;border-radius:50%}.ib.pf .av{width:32px;height:32px}
+.pbig{display:flex;justify-content:center;margin-bottom:10px}.pbig .av{width:96px;height:96px;font-size:36px}
+.b.em{background:transparent;border:0;font-size:38px;padding:0 4px}.b.em small{display:none}.b.em.m{background:transparent}
+.b{box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.comp input{flex:1}
+.ah{display:flex;align-items:center;justify-content:space-between}.ah h2{margin:0}
+.uc{display:flex;gap:12px;align-items:center;padding:12px;border-radius:16px;background:var(--p2);border:1px solid var(--line);margin-bottom:8px;animation:in .3s both;flex-wrap:wrap}
+.uc .ui{flex:1;min-width:180px}.uc .ua{display:flex;gap:6px;flex-wrap:wrap}.uc .ua button{padding:7px 10px;font-size:13px}
+.ov.adm .tabs{padding:0}
 </style></head><body>
 <div id="splash"><div class="big0">Q</div><div class="s">লোড হচ্ছে…</div></div><div id="app"><div id="list" class="pane"></div><div id="chat" class="pane"></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,updatePassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import {getFirestore,deleteField,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ===== এখানে নিজের তথ্য বসান =====
@@ -126,46 +142,75 @@ addEventListener("pointerdown",unlock);
 function beep(){if(!ac)return;[880,1175].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.14;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.start(t);o.stop(t+.14)})}
 
 // ---- auth ----
+const COL=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return `linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h+50)%360} 70% 42%))`};
+const av=(n,on,ph)=>`<div class="av" style="background:${ph?"none":COL(n)}">${ph?`<img src="${ph}">`:esc(String(n||"?")[0])}${on===undefined?"":`<i class="dot ${on?"on":""}"></i>`}</div>`;
+const uav=(i,on)=>{const u=S.users[i]||{};return av(u.name,on,u.photo)};
+const tm=t=>new Date(t).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"});
+const dayl=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?"আজ":new Date(n-864e5).toDateString()===d.toDateString()?"গতকাল":d.toLocaleDateString("bn-BD")};
+const toast=t=>{const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)};
+const ago=t=>{if(!t)return"";const m=Math.round((Date.now()-t)/6e4);return m<1?"এইমাত্র":m<60?m+" মিনিট আগে":m<1440?Math.floor(m/60)+" ঘণ্টা আগে":Math.floor(m/1440)+" দিন আগে"};
+const rnd=()=>Math.random().toString(36).slice(2,12),okU=s=>/^[a-z][a-z0-9_.]{2,19}$/.test(s);
+const noteOf=u=>u&&u.note&&Date.now()-(u.noteAt||0)<864e5?u.note:"";
+const live=u=>u&&u.status!=="pending"&&u.status!=="rejected"&&!u.banned;
+function pickPhoto(cb){const f=document.createElement("input");f.type="file";f.accept="image/*";f.onchange=()=>{if(!f.files[0])return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),z=Math.min(im.width,im.height);c.width=c.height=160;c.getContext("2d").drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,0,0,160,160);cb(c.toDataURL("image/jpeg",.75))};im.src=r.result};r.readAsDataURL(f.files[0])};f.click()}
+S.tab="c";S.pm=new Set();S.pf=false;S.an=true;S.q="";S.rp=null;S.sel=null;S.emo=false;S.reg=false;
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.disabled)return;const r=b.getBoundingClientRect(),s=document.createElement("i"),z=Math.max(r.width,r.height);s.className="rip";s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),500)});
 let LERR=()=>{};{const sb=document.querySelector("#splash .big0");if(sb&&LOGO)sb.innerHTML=QB()}
 onAuthStateChanged(auth,async u=>{
+  if(S.reg)return;
   if(!u){S.uid=null;const sp=$("splash");if(sp)sp.remove();loginUI();return}
   S.uid=u.uid;
   const bad=async m=>{try{await signOut(auth)}catch(e){}loginUI();setTimeout(()=>LERR(m),80)};
   try{
     const r=await getDoc(doc(db,"users",u.uid));
     if(!r.exists())return bad("এই অ্যাকাউন্ট চালু নেই");
-    let mine=ls("qdev");if(!mine){mine=Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qdev",mine)}
-    const dv=r.data().deviceId;
-    if(dv&&dv!==mine)return bad("এই আইডি অন্য ফোনে চালু আছে। এডমিনকে রিসেট করতে বলুন।");
-    if(!dv)await updateDoc(doc(db,"users",u.uid),{deviceId:mine});
+    const d=r.data();
+    if(d.status==="pending")return bad("⏳ এডমিনের অনুমোদনের অপেক্ষায় আছে");
+    if(d.status==="rejected")return bad("❌ এই রিকোয়েস্ট বাতিল হয়েছে");
+    let mine=ls("qdev");if(!mine){mine=rnd()+Date.now().toString(36);ls("qdev",mine)}
+    if(d.deviceId&&d.deviceId!==mine)return bad("এই আইডি অন্য ফোনে চালু আছে। এডমিনকে রিসেট করতে বলুন।");
+    if(!d.deviceId)await updateDoc(doc(db,"users",u.uid),{deviceId:mine});
   }catch(e){return bad("সংযোগে সমস্যা ("+(e.code||e.message)+")")}
   start();
 });
 function loginUI(){
   if($("login"))return;
   const o=document.createElement("div");o.className="lg";o.id="login";
-  o.innerHTML=`<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-  <div class="card"><button class="q big" id="qa" title="এডমিন">${QB()}</button><h1>Qurio</h1><p>বন্ধুদের সাথে আড্ডা, দ্রুত আর নিরাপদে</p>
-  <div class="f"><input id="ln" placeholder=" " autocomplete="username"><label>নাম অথবা আইডি নাম্বার</label></div>
-  <div class="f pw"><input id="lp" type="password" placeholder=" " autocomplete="current-password"><label>পাসওয়ার্ড</label><button class="eye" id="ey" type="button">👁</button></div>
-  <div class="err" id="le"></div><button class="go" id="lb"><span>ঢুকুন →</span></button>
-  <div class="hint">আইডি ও পাসওয়ার্ড এডমিনের কাছ থেকে নিন</div></div>`;
-  document.body.appendChild(o);$("qa").onclick=adminUI;
-  $("ey").onclick=()=>{const i=$("lp");i.type=i.type==="password"?"text":"password"};
-  const fail=m=>{$("le").textContent=m;const c=o.querySelector(".card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");$("lb").classList.remove("ld");$("lb").disabled=false};
-  LERR=fail;
-  const go=async()=>{
-    const id=en($("ln").value).trim().replace(/\s+/g," "),pw=$("lp").value;
-    $("le").textContent="";if(!id||!pw)return fail("দুটো ঘরই পূরণ করুন");
-    $("lb").disabled=true;$("lb").classList.add("ld");
+  o.innerHTML=`<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i><div class="card" id="lc"></div>`;
+  document.body.appendChild(o);card("in");
+}
+function card(mode){
+  const c=$("lc"),reg=mode==="reg";
+  c.innerHTML=`<button class="q big" id="qa" title="এডমিন">${QB()}</button><h1>Qurio</h1><p>${reg?"নতুন অ্যাকাউন্টের রিকোয়েস্ট পাঠান":"বন্ধুদের সাথে আড্ডা, দ্রুত আর নিরাপদে"}</p>
+  ${reg?`<div class="f"><input id="rn" placeholder=" "><label>পুরো নাম</label></div><div class="f"><input id="ru" placeholder=" " autocapitalize="none"><label>ইউজারনেম (a-z, 0-9, _ .)</label></div><div class="f"><input id="rp" placeholder=" " inputmode="tel"><label>ফোন নাম্বার</label></div><div class="f"><input id="rw" type="password" placeholder=" "><label>পাসওয়ার্ড (কমপক্ষে ৬)</label></div>`:
+  `<div class="f"><input id="ln" placeholder=" " autocapitalize="none" autocomplete="username"><label>ইউজারনেম অথবা আইডি নাম্বার</label></div><div class="f pw"><input id="lp" type="password" placeholder=" " autocomplete="current-password"><label>পাসওয়ার্ড</label><button class="eye" id="ey" type="button">👁</button></div>`}
+  <div class="err" id="le"></div><button class="go" id="lb"><span>${reg?"রেজিস্টার":"ঢুকুন →"}</span></button>
+  <div class="hint"><a href="#" id="sw">${reg?"← আগে থেকেই অ্যাকাউন্ট আছে? লগইন":"নতুন? রেজিস্টার করুন"}</a></div>`;
+  $("qa").onclick=adminUI;$("sw").onclick=e=>{e.preventDefault();card(reg?"in":"reg")};
+  if(!reg)$("ey").onclick=()=>{const i=$("lp");i.type=i.type==="password"?"text":"password"};
+  const fail=m=>{const e=$("le");if(!e)return;e.style.color="";e.textContent=m;c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");$("lb").classList.remove("ld");$("lb").disabled=false};LERR=fail;
+  const busy=()=>{$("le").textContent="";$("lb").disabled=true;$("lb").classList.add("ld")};
+  const go=reg?async()=>{
+    const n=$("rn").value.trim().replace(/\s+/g," "),un=$("ru").value.trim().toLowerCase(),ph=en($("rp").value).replace(/\D/g,""),pw=$("rw").value;
+    if(!n||!un||!ph||!pw)return fail("সব ঘর পূরণ করুন");if(!okU(un))return fail("ইউজারনেম অক্ষর দিয়ে শুরু হবে, ৩-২০ অক্ষর (a-z 0-9 _ .)");if(pw.length<6)return fail("পাসওয়ার্ড কমপক্ষে ৬ অক্ষর");
+    busy();S.reg=true;
     try{
-      let code=id;
-      if(!/^\d{6}$/.test(id)){const d=await getDoc(doc(db,"lookup",id.toLowerCase().replace(/\//g,"_")));if(!d.exists())throw "এই নামে কোনো অ্যাকাউন্ট নেই";code=d.data().code}
-      await signInWithEmailAndPassword(auth,code+"@qurio.app",pw);
-    }catch(x){const c=x&&x.code;fail(typeof x==="string"?x:(c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found"||c==="auth/invalid-email")?"আইডি বা পাসওয়ার্ড ভুল":c==="auth/too-many-requests"?"অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন":"লগইন হয়নি ("+(c||x.message)+")")}
+      if((await getDoc(doc(db,"lookup",un))).exists())throw "এই ইউজারনেম নেওয়া হয়ে গেছে";
+      const r=rnd(),cr=await createUserWithEmailAndPassword(auth,r+"@qurio.app",pw),uid=cr.user.uid;
+      await setDoc(doc(db,"lookup",un),{uid,rid:r});
+      await setDoc(doc(db,"users",uid),{name:n,username:un,rid:r,status:"pending",banned:false,code:"",online:false,lastSeen:0,note:"",noteAt:0,photo:"",bio:"",deviceId:null,createdAt:Date.now()});
+      await setDoc(doc(db,"secrets",uid),{phone:ph,password:pw,username:un});
+      await signOut(auth);S.reg=false;card("in");const e=$("le");e.style.color="#22c55e";e.textContent="✅ রিকোয়েস্ট পাঠানো হয়েছে। এডমিন অনুমোদন দিলে লগইন করতে পারবেন।";
+    }catch(x){S.reg=false;try{await signOut(auth)}catch(_){}card("reg");fail(typeof x==="string"?x:"হয়নি ("+(x.code||x.message)+")")}
+  }:async()=>{
+    const id=en($("ln").value).trim().toLowerCase(),pw=$("lp").value;
+    if(!id||!pw)return fail("দুটো ঘরই পূরণ করুন");busy();
+    try{
+      const d=await getDoc(doc(db,"lookup",id));if(!d.exists())throw "এই আইডি/ইউজারনেম পাওয়া যায়নি";
+      await signInWithEmailAndPassword(auth,d.data().rid+"@qurio.app",pw);
+    }catch(x){const k=x&&x.code;fail(typeof x==="string"?x:(k==="auth/invalid-credential"||k==="auth/wrong-password")?"পাসওয়ার্ড ভুল":k==="auth/too-many-requests"?"অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন":"লগইন হয়নি ("+(k||x.message)+")")}
   };
-  $("lb").onclick=go;o.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()});
+  $("lb").onclick=go;c.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()});
 }
 
 // ---- main ----
@@ -174,54 +219,89 @@ function start(){
   onSnapshot(collection(db,"users"),s=>{S.users={};s.docs.forEach(d=>S.users[d.id]=d.data());S.me=S.users[S.uid];render()});
   onSnapshot(query(collection(db,"chats"),where("members","array-contains",S.uid)),s=>{
     s.docChanges().forEach(c=>{const d=c.doc.data();
-      if(c.type!=="removed"&&d.lastFrom&&d.lastFrom!==S.uid&&d.last>S.t0&&S.cur!==c.doc.id||(c.type==="modified"&&d.lastFrom!==S.uid&&S.cur===c.doc.id&&document.hidden)){
-        beep();if(S.cur!==c.doc.id)toast("💬 <b>"+esc(nm(d.lastFrom))+"</b>: "+esc((d.lastText||"").slice(0,50)));if("Notification" in window&&Notification.permission==="granted"&&document.hidden)new Notification(nm(d.lastFrom),{body:d.lastText||""})}});
+      if(c.type!=="removed"&&d.lastFrom&&d.lastFrom!==S.uid&&d.last>S.t0&&S.cur!==c.doc.id){beep();toast("💬 <b>"+esc(nm(d.lastFrom))+"</b>: "+esc((d.lastText||"").split(": ").slice(1).join(": ").slice(0,50)));if("Notification" in window&&Notification.permission==="granted"&&document.hidden)new Notification(nm(d.lastFrom),{body:d.lastText||""})}});
     S.chats={};s.docs.forEach(d=>S.chats[d.id]=d.data());render()});
   const hb=()=>updateDoc(doc(db,"users",S.uid),{online:true,lastSeen:Date.now()}).catch(()=>{});hb();setInterval(hb,30000);
   document.addEventListener("visibilitychange",hb);
   if("Notification" in window&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}
   mkFab();setInterval(()=>{if(S.cur)head()},3000);
 }
-const COL=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return `linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h+50)%360} 70% 42%))`};
-const av=(n,on)=>`<div class="av" style="background:${COL(n)}">${esc(String(n||"?")[0])}${on===undefined?"":`<i class="dot ${on?"on":""}"></i>`}</div>`;
-const tm=t=>new Date(t).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"});
-const dayl=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?"আজ":new Date(n-864e5).toDateString()===d.toDateString()?"গতকাল":d.toLocaleDateString("bn-BD")};
-const toast=t=>{const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)};
-S.tab="c";S.pm=new Set();S.pf=false;S.an=true;const ago=t=>{if(!t)return"";const m=Math.round((Date.now()-t)/6e4);return m<1?"এইমাত্র":m<60?m+" মিনিট আগে":m<1440?Math.floor(m/60)+" ঘণ্টা আগে":Math.floor(m/1440)+" দিন আগে"};S.q="";S.rp=null;S.sel=null;S.emo=false;
 function title(c){return c.kind==="dm"?nm(c.members.find(m=>m!==S.uid)):c.name}
 function render(){
-  if(!S.me){$("list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+  if(!S.me){$("list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
   if(S.me.banned){A.innerHTML=`<div class="empty" style="grid-column:1/-1;margin:auto"><div style="font-size:52px">🚫</div>আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</div>`;return}
   A.className=S.cur?"c":"";list();
-  if(S.cur)chat();else $("chat").innerHTML=`<div class="empty" style="margin:auto"><div class="big0">${QB()}</div><div class="t">Qurio-তে স্বাগতম</div><div>একটা চ্যাট বেছে নিন বা বন্ধুর সাথে কথা শুরু করুন</div></div>`;
+  if(S.fab)S.fab.style.display=S.cur?"none":"";
+  if(S.cur)chat();else $("chat").innerHTML=`<div class="empty" style="margin:auto"><div class="big0">${QB()}</div><div class="t">Qurio-তে স্বাগতম</div><div>🔍 দিয়ে বন্ধুকে খুঁজে চ্যাট শুরু করুন</div></div>`;
+}
+function stories(){
+  const ids=[S.uid,...new Set(Object.values(S.chats).filter(c=>c.kind==="dm").map(c=>c.members.find(m=>m!==S.uid)))].filter(i=>S.users[i]);
+  return `<div class="stories">${ids.map(i=>{const u=S.users[i],me=i===S.uid,n=noteOf(u),on=me||isOn(u);
+    return `<div class="st" data-s="${i}">${n?`<div class="nb">${esc(n)}</div>`:me?'<div class="nb ph">+ নোট</div>':'<div class="nb gap"></div>'}<div class="ring ${n?"has":""} ${on?"on":""}">${av(u.name,on,u.photo)}</div><div class="s">${me?"আপনি":esc(u.name.split(" ")[0])}</div></div>`}).join("")}</div>`;
 }
 function list(){
-  const p=$("list"),sc0=(p.querySelector(".list")||{}).scrollTop||0,had=document.activeElement&&document.activeElement.id==="sq",q=S.q.toLowerCase();
-  const ids=Object.keys(S.chats).filter(id=>title(S.chats[id]).toLowerCase().includes(q)).sort((a,b)=>(S.chats[b].last||0)-(S.chats[a].last||0));
-  const ppl=Object.keys(S.users).filter(i=>i!==S.uid&&!S.users[i].banned&&nm(i).toLowerCase().includes(q));
-  const ch=ids.map(id=>{const c=S.chats[id],o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null,nw=c.lastFrom&&c.lastFrom!==S.uid&&c.last>(+ls("r_"+id)||0)&&S.cur!==id;
-    return `<div class="row ${S.cur===id?"on":""}" data-c="${id}">${c.kind==="dm"?av(title(c),isOn(o)):`<div class="av" style="background:${COL(c.name)}">👥</div>`}<div><div class="t">${esc(title(c))}</div><div class="s">${esc(c.lastText||"নতুন চ্যাট")}</div></div><div class="meta">${c.last?tm(c.last):""}${nw?'<span class="bd">নতুন</span>':""}</div></div>`}).join("")||'<div class="empty">কোনো চ্যাট নেই।<br>"বন্ধুরা" ট্যাব থেকে শুরু করুন</div>';
-  const fr=ppl.map(i=>{const u=S.users[i];return `<div class="row" data-u="${i}">${av(u.name,isOn(u))}<div><div class="t">${esc(u.name)}</div><div class="s">${u.note?"💭 "+esc(u.note):isOn(u)?"🟢 অনলাইন":"শেষ দেখা "+(ago(u.lastSeen)||"অনেক আগে")}</div></div></div>`}).join("")||'<div class="empty">কেউ নেই</div>';
-  p.innerHTML=`<div class="top"><span class="lg2">Qurio</span><button class="q" id="adm" title="এডমিন">${QB()}</button><span class="sp"></span><button class="ib" id="gp">👥＋</button><button class="ib" id="th">🌓</button><button class="ib" id="lo" title="লগআউট">⎋</button></div>
-  <div class="me" id="mc">${av(S.me.name,true)}<div><div class="t">${esc(S.me.name)}</div><div class="s">ID: ${esc(S.me.code||"—")} ${S.me.note?"· 💭 "+esc(S.me.note):"· ✎ নোট লিখুন"}</div></div></div>
-  <div class="sr"><input id="sq" placeholder="🔍 খুঁজুন…" value="${esc(S.q)}" autocomplete="off"></div>
-  <div class="tabs"><button class="${S.tab==="c"?"on":""}" id="t1">💬 চ্যাট</button><button class="${S.tab==="f"?"on":""}" id="t2">👤 বন্ধুরা (${ppl.length})</button></div>
-  <div class="list ${S.an?"an":""}">${S.tab==="c"?ch:fr}</div>`;
-  S.an=false;$("th").onclick=theme;$("adm").onclick=adminUI;$("gp").onclick=newGroup;$("lo").onclick=()=>{if(confirm("লগআউট করবেন?"))updateDoc(doc(db,"users",S.uid),{online:false}).catch(()=>{}).then(()=>signOut(auth)).then(()=>location.reload())};
-  $("t1").onclick=()=>{S.tab="c";S.an=true;list()};$("t2").onclick=()=>{S.tab="f";S.an=true;list()};
-  $("mc").onclick=()=>{const n=prompt("আপনার নোট (খালি রাখলে মুছে যাবে):",S.me.note||"");if(n!==null)updateDoc(doc(db,"users",S.uid),{note:n.slice(0,60)})};
-  const sq=$("sq");sq.oninput=()=>{S.q=sq.value;list()};if(had){sq.focus();sq.setSelectionRange(sq.value.length,sq.value.length)}
-  {const L=p.querySelector(".list");if(L)L.scrollTop=sc0}
+  const p=$("list"),sc0=(p.querySelector(".list")||{}).scrollTop||0,gr=S.tab==="g";
+  const ids=Object.keys(S.chats).filter(id=>(S.chats[id].kind==="dm")!==gr).sort((a,b)=>(S.chats[b].last||0)-(S.chats[a].last||0));
+  const rows=ids.map(id=>{const c=S.chats[id],o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null,nw=c.lastFrom&&c.lastFrom!==S.uid&&c.last>(+ls("r_"+id)||0)&&S.cur!==id;
+    return `<div class="row ${S.cur===id?"on":""}" data-c="${id}">${o?av(o.name,isOn(o),o.photo):`<div class="av" style="background:${COL(c.name)}">👥</div>`}<div><div class="t">${esc(title(c))}</div><div class="s">${esc(c.lastText||"নতুন চ্যাট")}</div></div><div class="meta">${c.last?tm(c.last):""}${nw?'<span class="bd">নতুন</span>':""}</div></div>`}).join("")||`<div class="empty">${gr?"কোনো গ্রুপ নেই। ＋ চেপে বানান":"কোনো চ্যাট নেই।<br>🔍 দিয়ে খুঁজে শুরু করুন"}</div>`;
+  p.innerHTML=`<div class="top"><span class="lg2">Qurio</span><button class="q" id="adm" title="এডমিন">${QB()}</button><span class="sp"></span><button class="ib" id="sr">🔍</button><button class="ib" id="th">🌓</button><button class="ib pf" id="pf">${av(S.me.name,undefined,S.me.photo)}</button></div>
+  ${stories()}
+  <div class="tabs"><button class="${!gr?"on":""}" id="t1">💬 চ্যাট</button><button class="${gr?"on":""}" id="t2">👥 গ্রুপ</button></div>
+  <div class="list ${S.an?"an":""}">${rows}</div>`;
+  S.an=false;
+  $("th").onclick=theme;$("adm").onclick=adminUI;$("sr").onclick=search;$("pf").onclick=profile;
+  $("t1").onclick=()=>{S.tab="c";S.an=true;list()};$("t2").onclick=()=>{S.tab="g";S.an=true;list();if(!Object.values(S.chats).some(c=>c.kind!=="dm"))newGroup()};
+  p.querySelectorAll("[data-s]").forEach(r=>r.onclick=()=>r.dataset.s===S.uid?noteUI():dm(r.dataset.s));
+  const L=p.querySelector(".list");if(L)L.scrollTop=sc0;
   p.querySelectorAll("[data-c]").forEach(r=>r.onclick=()=>open(r.dataset.c));
-  p.querySelectorAll("[data-u]").forEach(r=>r.onclick=async()=>{const o=r.dataset.u,id="dm_"+[S.uid,o].sort().join("_");
-    await setDoc(doc(db,"chats",id),{kind:"dm",members:[S.uid,o]},{merge:true});S.tab="c";open(id)});
 }
+function noteUI(){
+  const o=document.createElement("div");o.className="ov";o.innerHTML=`<h2>💭 আপনার নোট</h2><div class="s" style="max-width:none">২৪ ঘণ্টা বন্ধুদের দেখা যাবে</div><input id="nn" maxlength="60" placeholder="কী ভাবছেন?" value="${esc(noteOf(S.me))}"><button class="p" id="ns">শেয়ার করুন</button><button id="nd">নোট মুছুন</button><button id="nx">বাতিল</button>`;
+  document.body.appendChild(o);$("nx").onclick=()=>o.remove();
+  $("ns").onclick=()=>{updateDoc(doc(db,"users",S.uid),{note:$("nn").value.trim(),noteAt:Date.now()});o.remove()};
+  $("nd").onclick=()=>{updateDoc(doc(db,"users",S.uid),{note:"",noteAt:0});o.remove()};
+}
+function search(){
+  const o=document.createElement("div");o.className="ov";o.innerHTML=`<div style="display:flex;gap:8px"><input id="sq" placeholder="🔍 ইউজারনেম, আইডি নম্বর বা নাম" autocomplete="off"><button id="sx">✕</button></div><div id="sres"></div>`;
+  document.body.appendChild(o);$("sx").onclick=()=>o.remove();$("sq").focus();
+  $("sq").oninput=()=>{const q=$("sq").value.trim().toLowerCase().replace(/^@/,"");const r=q.length<2?[]:Object.keys(S.users).filter(i=>{const u=S.users[i];return i!==S.uid&&live(u)&&(u.name.toLowerCase().includes(q)||(u.username||"").includes(q)||(u.code||"")===q)});
+    $("sres").innerHTML=q.length<2?'<div class="empty">কমপক্ষে ২ অক্ষর লিখুন</div>':r.map(i=>{const u=S.users[i];return `<div class="row" data-u="${i}">${av(u.name,isOn(u),u.photo)}<div><div class="t">${esc(u.name)}</div><div class="s">@${esc(u.username||"")} · ID ${esc(u.code||"—")}</div></div></div>`}).join("")||'<div class="empty">কাউকে পাওয়া যায়নি</div>';
+    $("sres").querySelectorAll("[data-u]").forEach(r=>r.onclick=()=>{o.remove();dm(r.dataset.u)})};
+}
+async function dm(oth){const id="dm_"+[S.uid,oth].sort().join("_");
+  try{await setDoc(doc(db,"chats",id),{kind:"dm",members:[S.uid,oth]},{merge:true})}catch(e){return toast("চ্যাট খোলা যায়নি")}S.tab="c";open(id)}
 function newGroup(){
-  const o=document.createElement("div");o.className="ov";const ps=Object.keys(S.users).filter(i=>i!==S.uid&&!S.users[i].banned);
-  o.innerHTML=`<h2>নতুন গ্রুপ</h2><input id="gn" placeholder="গ্রুপের নাম">${ps.map(i=>`<label class="row" style="margin:0"><input type="checkbox" value="${i}" style="width:20px;height:20px"> ${av(nm(i))} ${esc(nm(i))}</label>`).join("")||'<div class="empty">আগে বন্ধুদের ঢুকতে হবে</div>'}<button class="p" id="gk">গ্রুপ বানান</button><button id="gx">বাতিল</button>`;
+  const sel=new Set(),o=document.createElement("div");o.className="ov";
+  o.innerHTML=`<h2>নতুন গ্রুপ</h2><input id="gn" placeholder="গ্রুপের নাম"><input id="gq" placeholder="🔍 সদস্য খুঁজুন (নাম/ইউজারনেম/আইডি)"><div id="gs" class="s" style="max-width:none"></div><div id="gr"></div><button class="p" id="gk">গ্রুপ বানান</button><button id="gx">বাতিল</button>`;
   document.body.appendChild(o);$("gx").onclick=()=>o.remove();
-  $("gk").onclick=async()=>{const m=[...o.querySelectorAll("input[type=checkbox]:checked")].map(c=>c.value),n=$("gn").value.trim();if(!n||!m.length)return toast("নাম দিন আর সদস্য বেছে নিন");
-    const id="g_"+Date.now().toString(36);await setDoc(doc(db,"chats",id),{kind:"group",name:n,members:[S.uid,...m],last:Date.now(),lastText:""});o.remove();open(id)};
+  const dr=()=>{$("gs").textContent="বেছে নেওয়া: "+([...sel].map(nm).join(", ")||"কেউ না");const q=$("gq").value.trim().toLowerCase();
+    const r=q.length<2?[]:Object.keys(S.users).filter(i=>{const u=S.users[i];return i!==S.uid&&live(u)&&(u.name.toLowerCase().includes(q)||(u.username||"").includes(q)||(u.code||"")===q)});
+    $("gr").innerHTML=r.map(i=>`<div class="row" data-u="${i}">${uav(i)}<div class="t">${esc(nm(i))}</div><span class="bd">${sel.has(i)?"✓":"＋"}</span></div>`).join("");
+    $("gr").querySelectorAll("[data-u]").forEach(x=>x.onclick=()=>{const i=x.dataset.u;sel.has(i)?sel.delete(i):sel.add(i);dr()})};
+  $("gq").oninput=dr;dr();
+  $("gk").onclick=async()=>{const n=$("gn").value.trim();if(!n||!sel.size)return toast("নাম দিন আর সদস্য বেছে নিন");const id="g_"+Date.now().toString(36);
+    await setDoc(doc(db,"chats",id),{kind:"group",name:n,members:[S.uid,...sel],last:Date.now(),lastText:""});o.remove();S.tab="g";open(id)};
+}
+function profile(){
+  const u=S.me,o=document.createElement("div");o.className="ov";let ph=u.photo||"";
+  o.innerHTML=`<div style="text-align:center"><div id="pp" class="pbig">${av(u.name,undefined,ph)}</div><button id="pc">📷 ছবি বদলান</button></div>
+  <div class="s" style="max-width:none;text-align:center">আইডি নম্বর: <b>${esc(u.code||"—")}</b> (বদলানো যায় না)</div>
+  <input id="pn" placeholder="পুরো নাম" value="${esc(u.name)}"><input id="pu" placeholder="ইউজারনেম" value="${esc(u.username||"")}"><input id="pb" placeholder="বায়ো" value="${esc(u.bio||"")}" maxlength="80"><input id="pt" placeholder="ফোন নাম্বার" inputmode="tel"><input id="pw" type="password" placeholder="নতুন পাসওয়ার্ড (বদলাতে চাইলে)">
+  <div class="err" id="pe"></div><button class="p" id="ps">সেভ করুন</button><button id="lo">⎋ লগআউট</button><button id="px">বন্ধ করুন</button>`;
+  document.body.appendChild(o);$("px").onclick=()=>o.remove();
+  getDoc(doc(db,"secrets",S.uid)).then(d=>{if(d.exists())$("pt").value=d.data().phone||""}).catch(()=>{});
+  $("pc").onclick=()=>pickPhoto(d=>{ph=d;$("pp").innerHTML=av(u.name,undefined,ph)});
+  $("lo").onclick=()=>{if(confirm("লগআউট করবেন?"))updateDoc(doc(db,"users",S.uid),{online:false}).catch(()=>{}).then(()=>signOut(auth)).then(()=>location.reload())};
+  $("ps").onclick=async()=>{const e=$("pe"),n=$("pn").value.trim(),un=$("pu").value.trim().toLowerCase(),pw=$("pw").value,ph2=en($("pt").value).replace(/\D/g,"");
+    if(!n)return e.textContent="নাম দিন";if(!okU(un))return e.textContent="ইউজারনেম ঠিক নেই";if(pw&&pw.length<6)return e.textContent="পাসওয়ার্ড কমপক্ষে ৬ অক্ষর";
+    $("ps").disabled=true;e.textContent="";
+    try{
+      if(un!==u.username){if((await getDoc(doc(db,"lookup",un))).exists())throw "এই ইউজারনেম নেওয়া";await setDoc(doc(db,"lookup",un),{uid:S.uid,rid:u.rid});await deleteDoc(doc(db,"lookup",u.username)).catch(()=>{})}
+      if(pw)await updatePassword(auth.currentUser,pw);
+      await updateDoc(doc(db,"users",S.uid),{name:n,username:un,bio:$("pb").value.trim(),photo:ph});
+      const sd={username:un,phone:ph2};if(pw)sd.password=pw;await updateDoc(doc(db,"secrets",S.uid),sd);
+      o.remove();toast("✅ প্রোফাইল আপডেট হয়েছে");
+    }catch(x){e.textContent=typeof x==="string"?x:x.code==="auth/requires-recent-login"?"পাসওয়ার্ড বদলাতে লগআউট করে আবার ঢুকুন":"হয়নি ("+(x.code||x.message)+")";$("ps").disabled=false}};
 }
 function open(id){
   if(S.un)S.un();S.cur=id;S.msgs=[];S.pm=new Set();S.pf=false;S.rp=null;S.sel=null;S.emo=false;ls("r_"+id,Date.now());
@@ -232,21 +312,21 @@ function head(){const c=S.chats[S.cur],h=$("hd");if(!c||!h)return;
   const ty=Object.entries(c.typing||{}).filter(([u,t])=>u!==S.uid&&Date.now()-t<4000).map(([u])=>nm(u));
   const o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null;
   h.innerHTML=ty.length?`<span class="typ">${esc(ty.join(", "))} টাইপ করছে <span class="dots"><span></span><span></span><span></span></span></span>`:
-    o?(isOn(o)?'<span style="color:#22c55e">● অনলাইন</span>':"○ অফলাইন"+(o.lastSeen?" · শেষ দেখা "+ago(o.lastSeen):""))+(o.note?" · 💭 "+esc(o.note):""):c.members.length+" জন সদস্য"}
+    o?(isOn(o)?'<span style="color:#22c55e">● অনলাইন</span>':"○ অফলাইন"+(o.lastSeen?" · শেষ দেখা "+ago(o.lastSeen):"")):c.members.length+" জন সদস্য"}
 function rbar(){const r=$("rb");if(!r)return;r.innerHTML=S.rp?`<div class="rb">↩ <b>${esc(nm(S.rp.from))}</b> ${esc(S.rp.text.slice(0,60))}<button id="rx2">✕</button></div>`:"";if(S.rp)$("rx2").onclick=()=>{S.rp=null;rbar()}}
 function chat(){
   const c=S.chats[S.cur];if(!c)return;const p=$("chat");
   if(!$("mb")){
-    p.innerHTML=`<div class="top ch"><button class="bk ib" id="bk">←</button><div id="ca"></div><div><div class="t" id="tt"></div><div class="s" id="hd"></div></div></div><div class="msgs" id="mb"></div><div id="rb"></div><div id="em"></div><div class="comp"><button class="ib" id="eb">😊</button><input id="mi" placeholder="মেসেজ লিখুন…" autocomplete="off"><button class="sd" id="sd">➤</button></div>`;
+    p.innerHTML=`<div class="top ch"><button class="bk ib" id="bk">←</button><div id="ca"></div><div><div class="t" id="tt"></div><div class="s" id="hd"></div></div></div><div class="msgs" id="mb"></div><div id="rb"></div><div id="em"></div><div class="comp"><input id="mi" placeholder="মেসেজ লিখুন…" autocomplete="off"><button class="ib" id="eb">😊</button><button class="sd" id="sd">➤</button></div>`;
     $("bk").onclick=()=>{if(S.un)S.un();S.un=null;S.cur=null;render()};
-    $("eb").onclick=()=>{S.emo=!S.emo;$("em").innerHTML=S.emo?'<div class="emo">'+["😀","😂","😍","🥰","😎","🤔","👍","🙏","🔥","🎉","😢","😡","❤️","💯","🤝","😴"].map(e=>`<button>${e}</button>`).join("")+"</div>":"";$("em").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("mi").value+=b.textContent;$("mi").focus()})};
-    let lt=0;const send=async()=>{const i=$("mi"),t=i.value.trim();if(!t)return;i.value="";const ts=Date.now(),id=S.cur,d={from:S.uid,text:t,ts};if(S.rp)d.rp={f:S.rp.from,t:S.rp.text.slice(0,70)};S.rp=null;rbar();
-      try{await addDoc(collection(db,"chats",id,"messages"),d);await updateDoc(doc(db,"chats",id),{last:ts,lastText:nm(S.uid)+": "+t.slice(0,40),lastFrom:S.uid,["typing."+S.uid]:0})}catch(e){i.value=t;toast("পাঠানো যায়নি")}};
-    $("sd").onclick=send;$("mi").onkeydown=e=>{if(e.key==="Enter")send()};
+    let lt=0;const send=async(txt)=>{const i=$("mi"),t=(txt||i.value).trim();if(!t)return;if(!txt)i.value="";const ts=Date.now(),id=S.cur,d={from:S.uid,text:t,ts};if(S.rp)d.rp={f:S.rp.from,t:S.rp.text.slice(0,70)};S.rp=null;rbar();
+      try{await addDoc(collection(db,"chats",id,"messages"),d);await updateDoc(doc(db,"chats",id),{last:ts,lastText:nm(S.uid)+": "+t.slice(0,40),lastFrom:S.uid,["typing."+S.uid]:0})}catch(e){if(!txt)i.value=t;toast("পাঠানো যায়নি")}};
+    $("eb").onclick=()=>{S.emo=!S.emo;$("em").innerHTML=S.emo?'<div class="emo">'+["😀","😂","😍","🥰","😎","🤔","👍","🙏","🔥","🎉","😢","😡","❤️","💯","🤝","😴"].map(e=>`<button>${e}</button>`).join("")+"</div>":"";$("em").querySelectorAll("button").forEach(b=>b.onclick=()=>send(b.textContent))};
+    $("sd").onclick=()=>send();$("mi").onkeydown=e=>{if(e.key==="Enter")send()};
     $("mi").oninput=()=>{if(Date.now()-lt>2000){lt=Date.now();updateDoc(doc(db,"chats",S.cur),{["typing."+S.uid]:Date.now()}).catch(()=>{})}};
   }
   const o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null;
-  $("ca").innerHTML=c.kind==="dm"?av(title(c),isOn(o)):`<div class="av" style="background:${COL(c.name)}">👥</div>`;
+  $("ca").innerHTML=o?av(o.name,isOn(o),o.photo):`<div class="av" style="background:${COL(c.name)}">👥</div>`;
   $("tt").textContent=title(c);head();rbar();paint();
 }
 function paint(){
@@ -254,8 +334,8 @@ function paint(){
   const bot=b.scrollHeight-b.scrollTop-b.clientHeight<120||!b.children.length;let ld="",h="";
   if(!S.msgs.length)h='<div class="empty"><div style="font-size:40px">👋</div>প্রথম মেসেজটা আপনিই পাঠান</div>';
   S.msgs.forEach(m=>{const mine=m.from===S.uid,d=dayl(m.ts);if(d!==ld){ld=d;h+=`<div class="day"><span>${d}</span></div>`}
-    const rx=m.rx||{},cnt={};Object.values(rx).forEach(e=>cnt[e]=(cnt[e]||0)+1);
-    h+=`<div class="b ${mine?"m":""}${S.pf&&!S.pm.has(m.id)?" new":""}" data-m="${m.id}">${!mine&&c.kind!=="dm"?`<div class="n">${esc(nm(m.from))}</div>`:""}${m.rp?`<div class="rp"><b>${esc(nm(m.rp.f))}</b> ${esc(m.rp.t)}</div>`:""}<span>${esc(m.text)}</span><small>${tm(m.ts)}</small>${Object.keys(cnt).length?`<div class="rxs">${Object.entries(cnt).map(([e,n])=>`<i class="${rx[S.uid]===e?"my":""}">${e}${n>1?n:""}</i>`).join("")}</div>`:""}</div>`;
+    const rx=m.rx||{},cnt={};Object.values(rx).forEach(e=>cnt[e]=(cnt[e]||0)+1);const big=/^(\p{Extended_Pictographic}|\s)+$/u.test(m.text)&&m.text.length<9;
+    h+=`<div class="b ${mine?"m":""}${big?" em":""}${S.pf&&!S.pm.has(m.id)?" new":""}" data-m="${m.id}">${!mine&&c.kind!=="dm"?`<div class="n">${esc(nm(m.from))}</div>`:""}${m.rp?`<div class="rp"><b>${esc(nm(m.rp.f))}</b> ${esc(m.rp.t)}</div>`:""}<span>${esc(m.text)}</span><small>${tm(m.ts)}</small>${Object.keys(cnt).length?`<div class="rxs">${Object.entries(cnt).map(([e,n])=>`<i class="${rx[S.uid]===e?"my":""}">${e}${n>1?n:""}</i>`).join("")}</div>`:""}</div>`;
     if(S.sel===m.id)h+=`<div class="acts ${mine?"r":""}">${["👍","❤️","😂","😮","😢","🔥"].map(e=>`<button data-e="${e}" data-m="${m.id}">${e}</button>`).join("")}<button data-a="rp" data-m="${m.id}">↩</button><button data-a="cp" data-m="${m.id}">📋</button>${mine?`<button data-a="dl" data-m="${m.id}">🗑</button>`:""}</div>`});
   S.msgs.forEach(m=>S.pm.add(m.id));S.pf=true;b.innerHTML=h;
   b.querySelectorAll(".b").forEach(e=>e.onclick=()=>{S.sel=S.sel===e.dataset.m?null:e.dataset.m;paint()});
@@ -269,22 +349,24 @@ function paint(){
 
 // ---- Qurio AI ----
 function mkFab(){
-  const f=document.createElement("button");f.className="fab q";f.innerHTML=QB();f.title="Qurio AI";document.body.appendChild(f);
+  const f=document.createElement("button");f.className="fab q";f.innerHTML=QB();f.title="Qurio AI";document.body.appendChild(f);S.fab=f;if(S.cur)f.style.display="none";
   f.onclick=()=>{const o=document.createElement("div");o.className="ai";
-    o.innerHTML=`<div class="top"><span class="q">${QB()}</span><h2>Qurio AI</h2><span class="sp"></span><button id="ax">✕</button></div><div class="msgs" id="am"><div class="empty">আমি Qurio AI। কী জানতে চান?</div></div><div class="comp"><input id="ai" placeholder="Qurio AI-কে জিজ্ঞেস করুন…"><button class="p" id="as">➤</button></div>`;
+    o.innerHTML=`<div class="top"><span class="q">${QB()}</span><h2>Qurio AI</h2><span class="sp"></span><button id="ax">✕</button></div><div class="msgs" id="am"><div class="empty">আমি Qurio AI। কী জানতে চান?</div></div><div class="comp"><input id="ai" placeholder="Qurio AI-কে জিজ্ঞেস করুন…"><button class="sd" id="as">➤</button></div>`;
     document.body.appendChild(o);$("ax").onclick=()=>o.remove();
     const am=$("am"),add=(r,t)=>{const d=document.createElement("div");d.className="b "+(r==="user"?"m":"");d.textContent=t;am.appendChild(d);am.scrollTop=am.scrollHeight;return d};
     S.aiH.forEach(m=>add(m.role,m.content));
     const go=async()=>{const i=$("ai"),t=i.value.trim();if(!t)return;i.value="";if(am.querySelector(".empty"))am.innerHTML="";
-      add("user",t);S.aiH.push({role:"user",content:t});const d=add("assistant","…");let full="";
+      add("user",t);S.aiH.push({role:"user",content:t});const d=add("assistant","");d.innerHTML='<span class="dots"><span></span><span></span><span></span></span>';
+      let full="",shown=0,fin=false;
+      const tick=setInterval(()=>{if(shown<full.length){shown=Math.min(full.length,shown+Math.max(1,Math.ceil((full.length-shown)/25)));d.textContent=full.slice(0,shown)+(fin&&shown>=full.length?"":" ▍");am.scrollTop=am.scrollHeight}else if(fin){clearInterval(tick);d.textContent=full}},22);
       try{const r=await fetch(WORKER,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:S.aiH.slice(-20),stream:true})});
         if(!r.ok||!r.body){const j=await r.json().catch(()=>({}));throw j.error||"সমস্যা হয়েছে"}
         const rd=r.body.getReader(),dc=new TextDecoder();let buf="";
         for(;;){const {done,value}=await rd.read();if(done)break;buf+=dc.decode(value,{stream:true});const ls2=buf.split("\n");buf=ls2.pop();
           for(const l of ls2){if(!l.startsWith("data:"))continue;const x=l.slice(5).trim();if(!x||x==="[DONE]")continue;
-            try{const j=JSON.parse(x),tk=j.response??(j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content)??"";if(tk){full+=tk;d.textContent=full;am.scrollTop=am.scrollHeight}}catch(e){}}}
-        if(!full)throw "উত্তর আসেনি";S.aiH.push({role:"assistant",content:full})
-      }catch(e){d.textContent="⚠️ "+(typeof e==="string"?e:"সংযোগ হয়নি");S.aiH.pop()}};
+            try{const j=JSON.parse(x),tk=j.response??(j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content)??"";if(tk)full+=tk}catch(e){}}}
+        if(!full)throw "উত্তর আসেনি";S.aiH.push({role:"assistant",content:full});fin=true
+      }catch(e){clearInterval(tick);d.textContent="⚠️ "+(typeof e==="string"?e:"সংযোগ হয়নি");S.aiH.pop()}};
     $("as").onclick=go;$("ai").onkeydown=e=>{if(e.key==="Enter")go()}};
 }
 
@@ -298,37 +380,38 @@ function adminUI(){
   $("al").onclick=go;$("ap").onkeydown=e=>{if(e.key==="Enter")go()};
 }
 function panel(o){
-  o.innerHTML=`<h2>🛡 এডমিন প্যানেল</h2><div class="cbox"><b>➕ নতুন ইউজার তৈরি</b><input id="cn" placeholder="নাম"><input id="cp" placeholder="ফোন নাম্বার" inputmode="tel"><input id="ca" placeholder="বয়স" inputmode="numeric"><div style="display:flex;gap:8px"><input id="cw" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><button id="cg" type="button">🎲</button></div><button class="p" id="cc">তৈরি করুন</button><div class="err" id="ce"></div></div>
-  <b>👥 সব ইউজার</b><div style="overflow-x:auto"><table id="tb"></table></div><button id="ac">বন্ধ করুন</button>`;
-  $("ac").onclick=()=>o.remove();$("cg").onclick=()=>{$("cw").value=Math.random().toString(36).slice(2,10)};
-  $("cc").onclick=async()=>{
-    const n=$("cn").value.trim().replace(/\s+/g," "),ph=en($("cp").value).replace(/\D/g,""),a=+en($("ca").value),pw=$("cw").value.trim(),e=$("ce");
-    e.style.color="";if(!n||!ph||!a||pw.length<6){e.textContent="সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)";return}
-    const key=n.toLowerCase().replace(/\//g,"_");$("cc").disabled=true;
+  let us={},se={},tab="p",cph="";
+  o.innerHTML=`<div class="ah"><h2>🛡 এডমিন প্যানেল</h2><button id="ac">✕</button></div><div class="tabs"><button id="a1"></button><button id="a2"></button><button id="a3">➕ নতুন ইউজার</button></div><div id="ab"></div>`;
+  $("ac").onclick=()=>o.remove();
+  ["a1","a2","a3"].forEach((id,i)=>$(id).onclick=()=>{tab="pua"[i];draw()});
+  const st=u=>u.status==="pending"?"⏳ অপেক্ষায়":u.status==="rejected"?"❌ বাতিল":u.banned?"🚫 ব্যান":isOn(u)?"🟢 অনলাইন":"⚪ অফলাইন";
+  const card=(id,u,pend)=>{const s=se[id]||{};return `<div class="uc">${av(u.name,undefined,u.photo)}<div class="ui"><div class="t">${esc(u.name)} <span class="s">@${esc(u.username||"")}</span></div><div class="s" style="max-width:none">আইডি <b>${esc(u.code||"—")}</b> · 📞 ${esc(s.phone||"")} · 🔑 <span class="pwtxt">${esc(s.password||"")}</span></div><div class="s" style="max-width:none">${st(u)}${u.deviceId?" · 📱 ফোন বাঁধা":""}</div></div>
+    <div class="ua">${pend?`<button class="p" data-ok="${id}">✓ অনুমোদন</button><button data-no="${id}">✕</button>`:`<button data-b="${id}" data-v="${u.banned?0:1}">${u.banned?"আনব্যান":"ব্যান"}</button><button data-r="${id}">📱 রিসেট</button><button data-ph="${id}">🖼</button><button data-d="${id}">🗑</button>`}</div></div>`};
+  const draw=()=>{const ab=$("ab");if(!ab)return;const ids=Object.keys(us),pd=ids.filter(i=>us[i].status==="pending"),ok=ids.filter(i=>us[i].status!=="pending");
+    $("a1").textContent="⏳ অনুমোদন ("+pd.length+")";$("a2").textContent="👥 ইউজার ("+ok.length+")";["a1","a2","a3"].forEach((id,i)=>$(id).className=tab==="pua"[i]?"on":"");
+    if(tab==="a"){ab.innerHTML=`<div class="cbox"><input id="cn" placeholder="পুরো নাম"><input id="cu" placeholder="ইউজারনেম" autocapitalize="none"><input id="cp" placeholder="ফোন নাম্বার" inputmode="tel"><div style="display:flex;gap:8px"><input id="cw" placeholder="পাসওয়ার্ড (কমপক্ষে ৬)"><button id="cg" type="button">🎲</button></div><button id="cf">📷 ছবি বেছে নিন</button><button class="p" id="cc">তৈরি করুন</button><div class="err" id="ce"></div></div>`;
+      $("cg").onclick=()=>{$("cw").value=Math.random().toString(36).slice(2,10)};$("cf").onclick=()=>pickPhoto(d=>{cph=d;$("cf").textContent="✅ ছবি বাছাই হয়েছে"});$("cc").onclick=create;return}
+    const L=tab==="p"?pd:ok;ab.innerHTML=L.sort((x,y)=>(us[x].name||"").localeCompare(us[y].name||"")).map(i=>card(i,us[i],tab==="p")).join("")||'<div class="empty">কিছু নেই</div>';
+    ab.querySelectorAll("[data-ok]").forEach(b=>b.onclick=async()=>{const id=b.dataset.ok;b.disabled=true;let code;for(let i=0;i<8;i++){code=String(Math.floor(100000+Math.random()*900000));if(!(await getDoc(doc(aDb,"lookup",code))).exists())break}
+      await setDoc(doc(aDb,"lookup",code),{uid:id,rid:us[id].rid});await updateDoc(doc(aDb,"users",id),{status:"active",code})});
+    ab.querySelectorAll("[data-no]").forEach(b=>b.onclick=()=>{if(confirm("বাতিল করবেন?"))updateDoc(doc(aDb,"users",b.dataset.no),{status:"rejected"})});
+    ab.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>updateDoc(doc(aDb,"users",b.dataset.b),{banned:b.dataset.v==="1"}));
+    ab.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(confirm("ফোন বাঁধন রিসেট করবেন?"))updateDoc(doc(aDb,"users",b.dataset.r),{deviceId:null})});
+    ab.querySelectorAll("[data-ph]").forEach(b=>b.onclick=()=>pickPhoto(d=>updateDoc(doc(aDb,"users",b.dataset.ph),{photo:d})));
+    ab.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{if(confirm("অ্যাকাউন্ট বন্ধ করে দেবেন? (ইউজারনেম আর ব্যবহার করা যাবে না)"))updateDoc(doc(aDb,"users",b.dataset.d),{status:"rejected"})})};
+  async function create(){
+    const n=$("cn").value.trim().replace(/\s+/g," "),un=$("cu").value.trim().toLowerCase(),ph=en($("cp").value).replace(/\D/g,""),pw=$("cw").value.trim(),e=$("ce");e.style.color="";
+    if(!n||!ph||pw.length<6)return e.textContent="সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬)";if(!okU(un))return e.textContent="ইউজারনেম ঠিক নেই (অক্ষর দিয়ে শুরু, a-z 0-9 _ .)";
+    $("cc").disabled=true;
     try{
-      if((await getDoc(doc(aDb,"lookup",key))).exists())throw "এই নামে আগেই একজন আছেন";
-      let code,uid;
-      for(let i=0;i<6&&!uid;i++){code=String(Math.floor(100000+Math.random()*900000));
-        try{uid=(await createUserWithEmailAndPassword(cAuth,code+"@qurio.app",pw)).user.uid}catch(x){if(x.code!=="auth/email-already-in-use")throw x}}
-      if(!uid)throw "আইডি বানানো যায়নি, আবার চেষ্টা করুন";
-      await signOut(cAuth);
-      await setDoc(doc(aDb,"users",uid),{name:n,code,banned:false,online:false,lastSeen:0,note:"",deviceId:null});
-      await setDoc(doc(aDb,"secrets",uid),{phone:ph,age:a,password:pw,code});
-      await setDoc(doc(aDb,"lookup",key),{code});
-      $("cn").value=$("cp").value=$("ca").value=$("cw").value="";e.style.color="#22c55e";e.textContent="✅ তৈরি হয়েছে — আইডি: "+code+" | পাসওয়ার্ড: "+pw;
-    }catch(x){e.textContent=typeof x==="string"?x:x.code==="auth/weak-password"?"পাসওয়ার্ড দুর্বল":"হয়নি ("+(x.code||x.message)+")"}
-    $("cc").disabled=false;
-  };
-  let us={},se={};
-  const draw=()=>{const t=$("tb");if(!t)return;
-    t.innerHTML="<tr><th>আইডি</th><th>নাম</th><th>ফোন</th><th>বয়স</th><th>পাসওয়ার্ড</th><th>স্ট্যাটাস</th><th></th></tr>"+Object.keys(us).sort((x,y)=>us[x].name.localeCompare(us[y].name)).map(id=>{const u=us[id],s=se[id]||{};
-      return `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td><td>${esc(s.phone||"")}</td><td>${esc(s.age||"")}</td><td><span class="pwtxt">${esc(s.password||"")}</span></td>
-      <td>${u.banned?"🚫 ব্যান":isOn(u)?"🟢 অনলাইন":"⚪ অফলাইন"}${u.deviceId?" 📱":""}</td>
-      <td><button data-b="${id}" data-v="${u.banned?0:1}">${u.banned?"আনব্যান":"ব্যান"}</button> <button data-r="${id}">ডিভাইস রিসেট</button> <button data-d="${id}">🗑</button></td></tr>`}).join("");
-    t.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>updateDoc(doc(aDb,"users",b.dataset.b),{banned:b.dataset.v==="1"}));
-    t.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(confirm("ডিভাইস রিসেট করবেন? ইউজার নতুন ফোনে ঢুকতে পারবে।"))updateDoc(doc(aDb,"users",b.dataset.r),{deviceId:null})});
-    t.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const id=b.dataset.d;if(!confirm("ইউজারটা মুছে ফেলবেন?"))return;
-      await deleteDoc(doc(aDb,"lookup",us[id].name.toLowerCase().replace(/\//g,"_"))).catch(()=>{});await deleteDoc(doc(aDb,"secrets",id));await deleteDoc(doc(aDb,"users",id))})};
+      if((await getDoc(doc(aDb,"lookup",un))).exists())throw "এই ইউজারনেম নেওয়া";
+      let code;for(let i=0;i<8;i++){code=String(Math.floor(100000+Math.random()*900000));if(!(await getDoc(doc(aDb,"lookup",code))).exists())break}
+      const r=rnd(),uid=(await createUserWithEmailAndPassword(cAuth,r+"@qurio.app",pw)).user.uid;await signOut(cAuth);
+      await setDoc(doc(aDb,"users",uid),{name:n,username:un,rid:r,status:"active",banned:false,code,online:false,lastSeen:0,note:"",noteAt:0,photo:cph,bio:"",deviceId:null,createdAt:Date.now()});
+      await setDoc(doc(aDb,"secrets",uid),{phone:ph,password:pw,username:un});await setDoc(doc(aDb,"lookup",un),{uid,rid:r});await setDoc(doc(aDb,"lookup",code),{uid,rid:r});
+      cph="";tab="u";draw();toast("✅ তৈরি: আইডি "+code);
+    }catch(x){e.textContent=typeof x==="string"?x:"হয়নি ("+(x.code||x.message)+")";$("cc").disabled=false}
+  }
   onSnapshot(collection(aDb,"users"),s=>{us={};s.docs.forEach(d=>us[d.id]=d.data());draw()});
   onSnapshot(collection(aDb,"secrets"),s=>{se={};s.docs.forEach(d=>se[d.id]=d.data());draw()});
 }
