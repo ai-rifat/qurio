@@ -2,52 +2,102 @@
 <html lang="bn"><head><meta charset="utf-8"><title>Qurio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
-:root{--bg:#0d1017;--p:#151a24;--ink:#e9ecf3;--mute:#8a93a8;--line:#232a38;--acc:#6d7dff;--them:#1d2330;--mine:#5b6cf0}
-:root[data-t=light]{--bg:#f3f4f8;--p:#fff;--ink:#171a24;--mute:#6a7186;--line:#e3e5ee;--them:#eceef6}
-*{box-sizing:border-box}html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:15px system-ui,"Noto Sans Bengali",sans-serif;padding-top:env(safe-area-inset-top)}
-#app{height:100%;display:grid;grid-template-columns:340px 1fr}
-.pane{display:flex;flex-direction:column;min-height:0;background:var(--p);border-right:1px solid var(--line)}
-#chat{background:var(--bg)}
-.top{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
-.top h2{margin:0;font-size:18px}.top .sp{flex:1}
-.q{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#3b82f6);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;border:0;padding:0;cursor:pointer}
-button{font:inherit;color:inherit;background:var(--them);border:0;border-radius:10px;padding:8px 12px;cursor:pointer;transition:transform .1s}
-button:active{transform:scale(.94)}button.p{background:var(--acc);color:#fff}
-input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);outline:0}
-.list{flex:1;overflow-y:auto}
-.row{display:flex;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;animation:in .25s}
-.row:hover,.row.on{background:var(--them)}
-.av{position:relative;width:42px;height:42px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
-.dot{position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#888;border:2px solid var(--p)}.dot.on{background:#22c55e;animation:pulse 2s infinite}
-.t{font-weight:600}.s{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
-.bd{background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;margin-left:auto}
-.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:6px}
-.b{max-width:80%;padding:8px 12px;border-radius:16px;background:var(--them);align-self:flex-start;word-break:break-word;white-space:pre-wrap;animation:in .2s}
-.b.m{align-self:flex-end;background:var(--mine);color:#fff}.b .n{font-size:12px;color:var(--acc);margin-bottom:2px}.b.m .n{display:none}
-.b small{display:block;font-size:10px;opacity:.65;margin-top:2px}
-.comp{display:flex;gap:8px;padding:10px;background:var(--p);border-top:1px solid var(--line)}
-.typ{font-size:12px;color:var(--acc)}
-.dots span{display:inline-block;width:4px;height:4px;margin:0 1px;border-radius:50%;background:var(--acc);animation:bn 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+:root{--bg:#0a0d16;--p:#111624;--p2:#171d30;--ink:#eef0f8;--mute:#8790aa;--line:#212a45;--acc:#8b7cff;--them:#1b2236;--g:linear-gradient(135deg,#7c3aed,#3b82f6);--sh:0 10px 30px rgba(0,0,0,.35)}
+:root[data-t=light]{--bg:#f2f3fa;--p:#fff;--p2:#f6f7fd;--ink:#161a2b;--mute:#6a7390;--line:#e4e7f3;--acc:#6a5bf0;--them:#eef0fa;--sh:0 10px 30px rgba(60,70,140,.14)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,"Noto Sans Bengali",sans-serif;padding-top:env(safe-area-inset-top);overflow:hidden}
+#app{height:100%;display:grid;grid-template-columns:360px 1fr}
+.pane{display:flex;flex-direction:column;min-height:0;min-width:0;background:var(--p);border-right:1px solid var(--line)}
+#chat{background:radial-gradient(600px 400px at 85% 0,rgba(124,108,255,.13),transparent),var(--bg);border:0;animation:fade .3s}
+.top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.top h2{margin:0;font-size:18px}.sp{flex:1}.lg2{font-weight:800;font-size:22px;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{position:relative;overflow:hidden;font:inherit;color:inherit;background:var(--them);border:0;border-radius:12px;padding:9px 14px;cursor:pointer;transition:transform .12s,filter .2s}
+button:hover{filter:brightness(1.12)}button:active{transform:scale(.93)}
+button.p{background:var(--g);color:#fff}button:disabled{opacity:.6}.ib{padding:8px 11px}
+.q{width:30px;height:30px;padding:0;border-radius:50%;background:var(--g);color:#fff;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+input{font:inherit;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--p2);color:var(--ink);outline:0;transition:border .2s,box-shadow .2s}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(124,108,255,.18)}
+.me{display:flex;gap:12px;align-items:center;margin:12px 14px 4px;padding:12px;border-radius:16px;background:var(--p2);border:1px solid var(--line);cursor:pointer;animation:in .3s}
+.sr{padding:8px 14px}
+.tabs{display:flex;gap:6px;padding:4px 14px 8px}.tabs button{flex:1;background:transparent;color:var(--mute)}.tabs button.on{background:var(--them);color:var(--ink);box-shadow:inset 0 -2px 0 var(--acc)}
+.list{flex:1;overflow-y:auto;padding-bottom:90px}
+.row{display:flex;gap:12px;align-items:center;margin:2px 8px;padding:10px 10px;border-radius:14px;cursor:pointer;transition:background .15s,transform .15s}
+.row:hover{background:var(--them);transform:translateX(2px)}.row.on{background:var(--them)}
+.av{position:relative;width:46px;height:46px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.dot{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#7b8196;border:2px solid var(--p)}.dot.on{background:#22c55e;animation:pulse 2s infinite}
+.t{font-weight:600}.s{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.meta{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:11px;color:var(--mute)}
+.bd{background:var(--g);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px}
+.sk{height:62px;margin:8px 14px;border-radius:14px;background:linear-gradient(90deg,var(--them) 25%,var(--p2) 50%,var(--them) 75%);background-size:200% 100%;animation:shim 1.2s infinite}
+.top.ch{background:var(--p);gap:10px}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth}
+.day{text-align:center;margin:10px 0}.day span{background:var(--p2);color:var(--mute);font-size:12px;padding:3px 12px;border-radius:99px;border:1px solid var(--line)}
+.b{max-width:78%;padding:8px 12px;border-radius:18px 18px 18px 6px;background:var(--p2);border:1px solid var(--line);align-self:flex-start;word-break:break-word;white-space:pre-wrap;cursor:pointer}
+.b.m{align-self:flex-end;background:var(--g);color:#fff;border:0;border-radius:18px 18px 6px 18px}
+.b .n{font-size:12px;font-weight:600;color:var(--acc);margin-bottom:2px}.b.m .n{display:none}
+.b small{display:block;font-size:10px;opacity:.6;text-align:right;margin-top:2px}
+.rp{font-size:12px;border-left:3px solid var(--acc);background:rgba(124,108,255,.12);padding:3px 8px;border-radius:6px;margin-bottom:4px;opacity:.9}
+.rxs{display:flex;gap:4px;margin-top:3px}.rxs i{font-style:normal;font-size:12px;background:rgba(127,127,160,.22);border-radius:99px;padding:1px 7px}.rxs i.my{outline:1px solid var(--acc)}
+.acts{align-self:flex-start;display:flex;gap:2px;padding:4px;background:var(--p);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh);animation:pop .18s}.acts.r{align-self:flex-end}
+.acts button{padding:5px 8px;background:transparent;font-size:16px}
+.comp{display:flex;gap:8px;align-items:center;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--p);border-top:1px solid var(--line)}
+.comp input{border-radius:99px}.sd{background:var(--g);color:#fff;border-radius:50%;width:44px;height:44px;padding:0;flex:none}
+.rb{display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--p2);font-size:13px;color:var(--mute);border-top:1px solid var(--line)}.rb button{margin-left:auto;padding:2px 8px}
+.emo{display:flex;flex-wrap:wrap;gap:2px;padding:6px 10px;background:var(--p2);border-top:1px solid var(--line);animation:in .15s}.emo button{background:transparent;font-size:22px;padding:4px 8px}
+.typ{color:var(--acc);font-size:12px}.dots span{display:inline-block;width:4px;height:4px;margin:0 1px;border-radius:50%;background:var(--acc);animation:bn 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 .empty{color:var(--mute);text-align:center;padding:40px 20px}
-.ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;gap:10px;padding:24px;overflow-y:auto;align-items:center}
-.ov>*{width:100%;max-width:440px}
-.err{color:#ef4444;font-size:13px}
-.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;z-index:20;box-shadow:0 6px 20px rgba(80,90,240,.45);animation:pulse 2.5s infinite;font-size:22px}
-.fab img{width:100%;height:100%;border-radius:50%}
-.ai{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;animation:in .2s}
+.big0{width:84px;height:84px;font-size:38px;margin:0 auto 14px;border-radius:50%;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;animation:float 4s ease-in-out infinite}
+.toast{position:fixed;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:var(--p);border:1px solid var(--line);box-shadow:var(--sh);padding:10px 18px;border-radius:99px;z-index:90;animation:drop .35s;max-width:90%}
+.ov{position:fixed;inset:0;background:var(--bg);z-index:30;display:flex;flex-direction:column;gap:10px;padding:24px;overflow-y:auto;align-items:center;animation:fade .2s}.ov>*{width:100%;max-width:460px}
+.err{color:#ef4444;font-size:13px;min-height:18px}
+.lg{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0a0d16,#1a1240,#0b1a3a,#0a0d16);background-size:300% 300%;animation:bg 14s ease infinite;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.55;animation:float 7s ease-in-out infinite}
+.o1{width:260px;height:260px;background:#7c3aed;top:-60px;left:-60px}.o2{width:300px;height:300px;background:#2563eb;bottom:-80px;right:-60px;animation-delay:-2s}.o3{width:160px;height:160px;background:#ec4899;top:50%;left:60%;animation-delay:-4s}
+.card{position:relative;width:100%;max-width:400px;padding:30px 24px;border-radius:26px;background:rgba(20,26,46,.62);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 60px rgba(0,0,0,.5);color:#eef0f8;display:flex;flex-direction:column;gap:12px;text-align:center;animation:rise .6s}
+.card h1{margin:0;font-size:32px;letter-spacing:1px}.card p{margin:0 0 6px;color:#aab2cc;font-size:14px}
+.q.big{width:68px;height:68px;font-size:32px;margin:0 auto;animation:float 4s ease-in-out infinite;box-shadow:0 8px 30px rgba(124,58,237,.6)}
+.f{position:relative;text-align:left}.f input{padding:20px 14px 8px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14);color:#fff}
+.f label{position:absolute;left:15px;top:15px;color:#9aa3c0;pointer-events:none;transition:.18s}
+.f input:focus+label,.f input:not(:placeholder-shown)+label{top:5px;font-size:11px;color:#a99bff}
+.go{background:var(--g);color:#fff;padding:14px;font-weight:700;font-size:16px;border-radius:14px;box-shadow:0 8px 24px rgba(91,76,240,.5)}
+.go.ld span{display:none}.go.ld:after{content:"";display:inline-block;width:18px;height:18px;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.hint{font-size:12px;color:#8e97b5}.shake{animation:shake .4s}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));width:58px;height:58px;z-index:20;box-shadow:0 8px 24px rgba(91,76,240,.5);animation:pulse 2.5s infinite;font-size:24px}.fab img{width:100%;height:100%;border-radius:50%}
+.ai{position:fixed;inset:0;z-index:40;background:var(--bg);display:flex;flex-direction:column;animation:rise .25s}
 table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 .bk{display:none}
 @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes pulse{50%{box-shadow:0 0 0 6px rgba(109,125,255,.18)}}
-@keyframes bn{50%{transform:translateY(-4px)}}
-@media(max-width:799px){#app{grid-template-columns:1fr}#app.c #list,#app:not(.c) #chat{display:none}.bk{display:inline-block}.b{max-width:88%}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}@keyframes rise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes drop{from{opacity:0;transform:translate(-50%,-20px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes slide{from{transform:translateX(30px);opacity:0}to{transform:none;opacity:1}}
+@keyframes pulse{50%{box-shadow:0 0 0 7px rgba(124,108,255,.16)}}@keyframes bn{50%{transform:translateY(-4px)}}
+@keyframes float{50%{transform:translateY(-12px)}}@keyframes shim{to{background-position:-200% 0}}
+@keyframes bg{50%{background-position:100% 50%}}@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+@media(max-width:799px){#app{grid-template-columns:1fr}#app.c #list,#app:not(.c) #chat{display:none}#app.c #chat{animation:slide .25s}.bk{display:inline-block}.b{max-width:88%}}
+#splash{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.list .row{animation:none}.list.an .row{animation:in .35s both}
+.list.an .row:nth-child(2){animation-delay:.04s}.list.an .row:nth-child(3){animation-delay:.08s}.list.an .row:nth-child(4){animation-delay:.12s}.list.an .row:nth-child(5){animation-delay:.16s}.list.an .row:nth-child(6){animation-delay:.2s}.list.an .row:nth-child(7){animation-delay:.24s}.list.an .row:nth-child(8){animation-delay:.28s}
+.b.new{animation:pop .25s}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:rp .5s ease-out;pointer-events:none}
+@keyframes rp{to{transform:scale(2.6);opacity:0}}
+.q.big{overflow:visible;position:relative}.q.big:before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid transparent;border-top-color:#a78bfa;border-right-color:#60a5fa;animation:spin 3s linear infinite}
+.card>*{animation:rise .55s both}.card>*:nth-child(2){animation-delay:.05s}.card>*:nth-child(3){animation-delay:.1s}.card>*:nth-child(4){animation-delay:.15s}.card>*:nth-child(5){animation-delay:.2s}.card>*:nth-child(6){animation-delay:.25s}.card>*:nth-child(7){animation-delay:.3s}.card>*:nth-child(8){animation-delay:.35s}
+.card>.q.big{animation:float 4s ease-in-out infinite}
+.eye{position:absolute;right:6px;top:8px;background:transparent;padding:6px 9px;font-size:16px}.f.pw input{padding-right:48px}
+.go{position:relative;overflow:hidden}.go:before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sheen 3s infinite}
+@keyframes sheen{to{left:130%}}
+.bd{animation:bn 1.6s infinite}.sd:active{transform:scale(.86) rotate(18deg)}
+.top{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cbox{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--p2);border:1px solid var(--line)}
+.ov.adm>*{max-width:980px}.pwtxt{font-family:monospace;background:var(--them);padding:2px 6px;border-radius:6px}
 </style></head><body>
-<div id="app"><div id="list" class="pane"></div><div id="chat" class="pane"></div></div>
+<div id="splash"><div class="big0">Q</div><div class="s">লোড হচ্ছে…</div></div><div id="app"><div id="list" class="pane"></div><div id="chat" class="pane"></div></div>
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {getAuth,signInAnonymously,onAuthStateChanged,signInWithEmailAndPassword} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import {getFirestore,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import {getFirestore,deleteField,doc,getDoc,setDoc,updateDoc,addDoc,deleteDoc,collection,query,where,orderBy,limit,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 // ===== এখানে নিজের তথ্য বসান =====
 const CFG={apiKey:"AIzaSyD68upse0n-c_E49IvwF1rgilfSFJ0Rg_U",authDomain:"qurio0.firebaseapp.com",projectId:"qurio0",appId:"1:168760567437:web:1fc3fe8cfd400369e0a4c4"};   // Firebase Console > Project settings
@@ -57,12 +107,13 @@ const LOGO="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjmybSnrMd
 // ==================================
 
 const app=initializeApp(CFG),auth=getAuth(app),db=getFirestore(app);
-const aApp=initializeApp(CFG,"admin"),aAuth=getAuth(aApp),aDb=getFirestore(aApp);
+const aApp=initializeApp(CFG,"admin"),aAuth=getAuth(aApp),aDb=getFirestore(aApp);const cAuth=getAuth(initializeApp(CFG,"creator"));
 const $=i=>document.getElementById(i),A=$("app");
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const en=s=>String(s).replace(/[০-৯]/g,d=>"০১২৩৪৫৬৭৮৯".indexOf(d));const pn=s=>en(s).replace(/\D/g,"").slice(-10);
 const S={uid:null,me:null,users:{},chats:{},cur:null,msgs:[],un:null,unC:null,t0:Date.now(),aiH:[]};
 const ls=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch(e){}};
-document.documentElement.dataset.t=ls("thttps://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjmybSnrMdAYnK57R14LGDX_hYGSkGV-br-B9wDKZFiGp27G3svSM29-59rOQzG8e6-eWqeiaE95WYZpURKYoFCoZtZ5EUMwD9-N65Ruw66KcveRAWRT9jE8V4h8OroCFKgr_DtcNqm49bOvwMV4CZ4MX6iTNqzaZg4NEd-RmySfE2UAIonN3s7TKKFbjU/s320/1000026956.pngheme")||"dark";
+document.documentElement.dataset.t=ls("theme")||"dark";
 const theme=()=>{const t=document.documentElement.dataset.t==="dark"?"light":"dark";document.documentElement.dataset.t=t;ls("theme",t)};
 const isOn=u=>u&&Date.now()-(u.lastSeen||0)<70000;
 const nm=i=>(S.users[i]||{}).name||"অজানা";
@@ -74,81 +125,105 @@ addEventListener("pointerdown",unlock);
 function beep(){if(!ac)return;[880,1175].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);const t=ac.currentTime+i*.14;g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.13);o.start(t);o.stop(t+.14)})}
 
 // ---- auth ----
+document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.disabled)return;const r=b.getBoundingClientRect(),s=document.createElement("i"),z=Math.max(r.width,r.height);s.className="rip";s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),500)});
+let LERR=()=>{};
 onAuthStateChanged(auth,async u=>{
-  if(!u){loginUI();return}
+  if(!u){S.uid=null;const sp=$("splash");if(sp)sp.remove();loginUI();return}
   S.uid=u.uid;
-  const d=await getDoc(doc(db,"users",u.uid)).catch(()=>null);
-  if(d&&d.exists())start();else loginUI();
+  const bad=async m=>{try{await signOut(auth)}catch(e){}loginUI();setTimeout(()=>LERR(m),80)};
+  try{
+    const r=await getDoc(doc(db,"users",u.uid));
+    if(!r.exists())return bad("এই অ্যাকাউন্ট চালু নেই");
+    let mine=ls("qdev");if(!mine){mine=Math.random().toString(36).slice(2)+Date.now().toString(36);ls("qdev",mine)}
+    const dv=r.data().deviceId;
+    if(dv&&dv!==mine)return bad("এই আইডি অন্য ফোনে চালু আছে। এডমিনকে রিসেট করতে বলুন।");
+    if(!dv)await updateDoc(doc(db,"users",u.uid),{deviceId:mine});
+  }catch(e){return bad("সংযোগে সমস্যা ("+(e.code||e.message)+")")}
+  start();
 });
 function loginUI(){
-  const o=document.createElement("div");o.className="ov";o.id="login";
-  o.innerHTML=`<div style="margin-top:8vh"><button class="q" id="qa" style="width:56px;height:56px;font-size:26px">Q</button></div><h1 style="margin:0">Qurio</h1>
-  <div class="s">এডমিনের দেওয়া তথ্য দিয়ে ঢুকুন</div>
-  <input id="ln" placeholder="নাম"><input id="lp" placeholder="ফোন নাম্বার" inputmode="tel"><input id="la" placeholder="বয়স" inputmode="numeric">
-  <div class="err" id="le"></div><button class="p" id="lb">ঢুকুন</button>`;
-  document.body.appendChild(o);
-  $("qa").onclick=adminUI;
-  $("lb").onclick=async()=>{
-    const n=$("ln").value.trim(),p=$("lp").value.replace(/\D/g,""),a=$("la").value.trim(),e=$("le");e.textContent="";
-    if(!n||!p||!a){e.textContent="সব ঘর পূরণ করুন";return}
-    $("lb").disabled=true;
+  if($("login"))return;
+  const o=document.createElement("div");o.className="lg";o.id="login";
+  o.innerHTML=`<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+  <div class="card"><button class="q big" id="qa" title="এডমিন">Q</button><h1>Qurio</h1><p>বন্ধুদের সাথে আড্ডা, দ্রুত আর নিরাপদে</p>
+  <div class="f"><input id="ln" placeholder=" " autocomplete="username"><label>নাম অথবা আইডি নাম্বার</label></div>
+  <div class="f pw"><input id="lp" type="password" placeholder=" " autocomplete="current-password"><label>পাসওয়ার্ড</label><button class="eye" id="ey" type="button">👁</button></div>
+  <div class="err" id="le"></div><button class="go" id="lb"><span>ঢুকুন →</span></button>
+  <div class="hint">আইডি ও পাসওয়ার্ড এডমিনের কাছ থেকে নিন</div></div>`;
+  document.body.appendChild(o);$("qa").onclick=adminUI;
+  $("ey").onclick=()=>{const i=$("lp");i.type=i.type==="password"?"text":"password"};
+  const fail=m=>{$("le").textContent=m;const c=o.querySelector(".card");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");$("lb").classList.remove("ld");$("lb").disabled=false};
+  LERR=fail;
+  const go=async()=>{
+    const id=en($("ln").value).trim().replace(/\s+/g," "),pw=$("lp").value;
+    $("le").textContent="";if(!id||!pw)return fail("দুটো ঘরই পূরণ করুন");
+    $("lb").disabled=true;$("lb").classList.add("ld");
     try{
-      if(!auth.currentUser)await signInAnonymously(auth);
-      const uid=auth.currentUser.uid,iv=await getDoc(doc(db,"invites",p));
-      if(!iv.exists()||iv.data().name.trim().toLowerCase()!==n.toLowerCase()||String(iv.data().age)!==a)throw "তথ্য মেলেনি। এডমিনের সাথে কথা বলুন।";
-      if(iv.data().uid&&iv.data().uid!==uid)throw "এই অ্যাকাউন্ট অন্য ফোনে চালু আছে।";
-      if(!iv.data().uid)await updateDoc(doc(db,"invites",p),{uid});
-      await setDoc(doc(db,"users",uid),{name:iv.data().name,phone:p,age:+a,banned:false,online:true,lastSeen:Date.now(),note:""});
-      S.uid=uid;o.remove();start();
-    }catch(x){e.textContent=typeof x==="string"?x:"লগইন হয়নি, আবার চেষ্টা করুন";$("lb").disabled=false}
+      let code=id;
+      if(!/^\d{6}$/.test(id)){const d=await getDoc(doc(db,"lookup",id.toLowerCase().replace(/\//g,"_")));if(!d.exists())throw "এই নামে কোনো অ্যাকাউন্ট নেই";code=d.data().code}
+      await signInWithEmailAndPassword(auth,code+"@qurio.app",pw);
+    }catch(x){const c=x&&x.code;fail(typeof x==="string"?x:(c==="auth/invalid-credential"||c==="auth/wrong-password"||c==="auth/user-not-found"||c==="auth/invalid-email")?"আইডি বা পাসওয়ার্ড ভুল":c==="auth/too-many-requests"?"অনেকবার ভুল হয়েছে, একটু পরে চেষ্টা করুন":"লগইন হয়নি ("+(c||x.message)+")")}
   };
+  $("lb").onclick=go;o.querySelectorAll("input").forEach(i=>i.onkeydown=e=>{if(e.key==="Enter")go()});
 }
 
 // ---- main ----
 function start(){
-  if(S.started)return;S.started=true;
+  if(S.started)return;S.started=true;["login","splash"].forEach(i=>{const e=$(i);if(e)e.remove()});
   onSnapshot(collection(db,"users"),s=>{S.users={};s.docs.forEach(d=>S.users[d.id]=d.data());S.me=S.users[S.uid];render()});
   onSnapshot(query(collection(db,"chats"),where("members","array-contains",S.uid)),s=>{
     s.docChanges().forEach(c=>{const d=c.doc.data();
       if(c.type!=="removed"&&d.lastFrom&&d.lastFrom!==S.uid&&d.last>S.t0&&S.cur!==c.doc.id||(c.type==="modified"&&d.lastFrom!==S.uid&&S.cur===c.doc.id&&document.hidden)){
-        beep();if("Notification" in window&&Notification.permission==="granted"&&document.hidden)new Notification(nm(d.lastFrom),{body:d.lastText||""})}});
+        beep();if(S.cur!==c.doc.id)toast("💬 <b>"+esc(nm(d.lastFrom))+"</b>: "+esc((d.lastText||"").slice(0,50)));if("Notification" in window&&Notification.permission==="granted"&&document.hidden)new Notification(nm(d.lastFrom),{body:d.lastText||""})}});
     S.chats={};s.docs.forEach(d=>S.chats[d.id]=d.data());render()});
   const hb=()=>updateDoc(doc(db,"users",S.uid),{online:true,lastSeen:Date.now()}).catch(()=>{});hb();setInterval(hb,30000);
   document.addEventListener("visibilitychange",hb);
   if("Notification" in window&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}
   mkFab();setInterval(()=>{if(S.cur)head()},3000);
 }
+const COL=n=>{let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))%360;return `linear-gradient(135deg,hsl(${h} 70% 55%),hsl(${(h+50)%360} 70% 42%))`};
+const av=(n,on)=>`<div class="av" style="background:${COL(n)}">${esc(String(n||"?")[0])}${on===undefined?"":`<i class="dot ${on?"on":""}"></i>`}</div>`;
+const tm=t=>new Date(t).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"});
+const dayl=t=>{const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?"আজ":new Date(n-864e5).toDateString()===d.toDateString()?"গতকাল":d.toLocaleDateString("bn-BD")};
+const toast=t=>{const e=document.createElement("div");e.className="toast";e.innerHTML=t;document.body.appendChild(e);setTimeout(()=>e.remove(),2800)};
+S.tab="c";S.pm=new Set();S.pf=false;S.an=true;const ago=t=>{if(!t)return"";const m=Math.round((Date.now()-t)/6e4);return m<1?"এইমাত্র":m<60?m+" মিনিট আগে":m<1440?Math.floor(m/60)+" ঘণ্টা আগে":Math.floor(m/1440)+" দিন আগে"};S.q="";S.rp=null;S.sel=null;S.emo=false;
 function title(c){return c.kind==="dm"?nm(c.members.find(m=>m!==S.uid)):c.name}
 function render(){
-  if(!S.me)return;
-  if(S.me.banned){A.innerHTML=`<div class="empty" style="grid-column:1/-1;margin:auto">🚫 আপনার অ্যাকাউন্ট ব্যান করা হয়েছে।</div>`;return}
-  A.className=S.cur?"c":"";list();if(S.cur)chat();else $("chat").innerHTML=`<div class="empty" style="margin:auto">💬 একটা চ্যাট বেছে নিন</div>`;
+  if(!S.me){$("list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
+  if(S.me.banned){A.innerHTML=`<div class="empty" style="grid-column:1/-1;margin:auto"><div style="font-size:52px">🚫</div>আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</div>`;return}
+  A.className=S.cur?"c":"";list();
+  if(S.cur)chat();else $("chat").innerHTML=`<div class="empty" style="margin:auto"><div class="big0">Q</div><div class="t">Qurio-তে স্বাগতম</div><div>একটা চ্যাট বেছে নিন বা বন্ধুর সাথে কথা শুরু করুন</div></div>`;
 }
 function list(){
-  const p=$("list"),ids=Object.keys(S.chats).sort((a,b)=>(S.chats[b].last||0)-(S.chats[a].last||0));
-  const people=Object.keys(S.users).filter(i=>i!==S.uid&&!S.users[i].banned);
-  p.innerHTML=`<div class="top"><h2>Qurio</h2><button class="q" id="adm" title="এডমিন">Q</button><span class="sp"></span><button id="nt" title="আমার নোট">✎</button><button id="gp">+ গ্রুপ</button><button id="th">🌓</button></div>
-  <div style="padding:8px 12px"><div class="s" style="max-width:none">আমি: ${esc(S.me.name)} ${S.me.note?"· 💭 "+esc(S.me.note):""}</div></div>
-  <div class="list">${ids.map(id=>{const c=S.chats[id],o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null,nw=c.lastFrom&&c.lastFrom!==S.uid&&c.last>(+ls("r_"+id)||0)&&S.cur!==id;
-    return `<div class="row ${S.cur===id?"on":""}" data-c="${id}"><div class="av">${c.kind==="dm"?esc(title(c)[0]||"?"):"👥"}${o?`<i class="dot ${isOn(o)?"on":""}"></i>`:""}</div><div><div class="t">${esc(title(c))}</div><div class="s">${esc(c.lastText||"")}</div></div>${nw?'<span class="bd">নতুন</span>':""}</div>`}).join("")}
-  <div class="s" style="padding:10px 14px;max-width:none">বন্ধুরা</div>
-  ${people.map(i=>{const u=S.users[i];return `<div class="row" data-u="${i}"><div class="av">${esc(u.name[0])}<i class="dot ${isOn(u)?"on":""}"></i></div><div><div class="t">${esc(u.name)}</div><div class="s">${u.note?"💭 "+esc(u.note):isOn(u)?"অনলাইন":"অফলাইন"}</div></div></div>`}).join("")||'<div class="empty">কেউ নেই</div>'}</div>`;
-  $("th").onclick=theme;$("adm").onclick=adminUI;
-  $("nt").onclick=()=>{const n=prompt("আপনার নোট (খালি রাখলে মুছে যাবে):",S.me.note||"");if(n!==null)updateDoc(doc(db,"users",S.uid),{note:n.slice(0,60)})};
-  $("gp").onclick=newGroup;
+  const p=$("list"),sc0=(p.querySelector(".list")||{}).scrollTop||0,had=document.activeElement&&document.activeElement.id==="sq",q=S.q.toLowerCase();
+  const ids=Object.keys(S.chats).filter(id=>title(S.chats[id]).toLowerCase().includes(q)).sort((a,b)=>(S.chats[b].last||0)-(S.chats[a].last||0));
+  const ppl=Object.keys(S.users).filter(i=>i!==S.uid&&!S.users[i].banned&&nm(i).toLowerCase().includes(q));
+  const ch=ids.map(id=>{const c=S.chats[id],o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null,nw=c.lastFrom&&c.lastFrom!==S.uid&&c.last>(+ls("r_"+id)||0)&&S.cur!==id;
+    return `<div class="row ${S.cur===id?"on":""}" data-c="${id}">${c.kind==="dm"?av(title(c),isOn(o)):`<div class="av" style="background:${COL(c.name)}">👥</div>`}<div><div class="t">${esc(title(c))}</div><div class="s">${esc(c.lastText||"নতুন চ্যাট")}</div></div><div class="meta">${c.last?tm(c.last):""}${nw?'<span class="bd">নতুন</span>':""}</div></div>`}).join("")||'<div class="empty">কোনো চ্যাট নেই।<br>"বন্ধুরা" ট্যাব থেকে শুরু করুন</div>';
+  const fr=ppl.map(i=>{const u=S.users[i];return `<div class="row" data-u="${i}">${av(u.name,isOn(u))}<div><div class="t">${esc(u.name)}</div><div class="s">${u.note?"💭 "+esc(u.note):isOn(u)?"🟢 অনলাইন":"শেষ দেখা "+(ago(u.lastSeen)||"অনেক আগে")}</div></div></div>`}).join("")||'<div class="empty">কেউ নেই</div>';
+  p.innerHTML=`<div class="top"><span class="lg2">Qurio</span><button class="q" id="adm" title="এডমিন">Q</button><span class="sp"></span><button class="ib" id="gp">👥＋</button><button class="ib" id="th">🌓</button><button class="ib" id="lo" title="লগআউট">⎋</button></div>
+  <div class="me" id="mc">${av(S.me.name,true)}<div><div class="t">${esc(S.me.name)}</div><div class="s">ID: ${esc(S.me.code||"—")} ${S.me.note?"· 💭 "+esc(S.me.note):"· ✎ নোট লিখুন"}</div></div></div>
+  <div class="sr"><input id="sq" placeholder="🔍 খুঁজুন…" value="${esc(S.q)}" autocomplete="off"></div>
+  <div class="tabs"><button class="${S.tab==="c"?"on":""}" id="t1">💬 চ্যাট</button><button class="${S.tab==="f"?"on":""}" id="t2">👤 বন্ধুরা (${ppl.length})</button></div>
+  <div class="list ${S.an?"an":""}">${S.tab==="c"?ch:fr}</div>`;
+  S.an=false;$("th").onclick=theme;$("adm").onclick=adminUI;$("gp").onclick=newGroup;$("lo").onclick=()=>{if(confirm("লগআউট করবেন?"))updateDoc(doc(db,"users",S.uid),{online:false}).catch(()=>{}).then(()=>signOut(auth)).then(()=>location.reload())};
+  $("t1").onclick=()=>{S.tab="c";S.an=true;list()};$("t2").onclick=()=>{S.tab="f";S.an=true;list()};
+  $("mc").onclick=()=>{const n=prompt("আপনার নোট (খালি রাখলে মুছে যাবে):",S.me.note||"");if(n!==null)updateDoc(doc(db,"users",S.uid),{note:n.slice(0,60)})};
+  const sq=$("sq");sq.oninput=()=>{S.q=sq.value;list()};if(had){sq.focus();sq.setSelectionRange(sq.value.length,sq.value.length)}
+  {const L=p.querySelector(".list");if(L)L.scrollTop=sc0}
   p.querySelectorAll("[data-c]").forEach(r=>r.onclick=()=>open(r.dataset.c));
   p.querySelectorAll("[data-u]").forEach(r=>r.onclick=async()=>{const o=r.dataset.u,id="dm_"+[S.uid,o].sort().join("_");
-    await setDoc(doc(db,"chats",id),{kind:"dm",members:[S.uid,o]},{merge:true});open(id)});
+    await setDoc(doc(db,"chats",id),{kind:"dm",members:[S.uid,o]},{merge:true});S.tab="c";open(id)});
 }
 function newGroup(){
   const o=document.createElement("div");o.className="ov";const ps=Object.keys(S.users).filter(i=>i!==S.uid&&!S.users[i].banned);
-  o.innerHTML=`<h2>নতুন গ্রুপ</h2><input id="gn" placeholder="গ্রুপের নাম">${ps.map(i=>`<label><input type="checkbox" value="${i}" style="width:auto"> ${esc(nm(i))}</label>`).join("")}<button class="p" id="gk">বানান</button><button id="gx">বাতিল</button>`;
+  o.innerHTML=`<h2>নতুন গ্রুপ</h2><input id="gn" placeholder="গ্রুপের নাম">${ps.map(i=>`<label class="row" style="margin:0"><input type="checkbox" value="${i}" style="width:20px;height:20px"> ${av(nm(i))} ${esc(nm(i))}</label>`).join("")||'<div class="empty">আগে বন্ধুদের ঢুকতে হবে</div>'}<button class="p" id="gk">গ্রুপ বানান</button><button id="gx">বাতিল</button>`;
   document.body.appendChild(o);$("gx").onclick=()=>o.remove();
-  $("gk").onclick=async()=>{const m=[...o.querySelectorAll("input[type=checkbox]:checked")].map(c=>c.value),n=$("gn").value.trim();if(!n||!m.length)return;
+  $("gk").onclick=async()=>{const m=[...o.querySelectorAll("input[type=checkbox]:checked")].map(c=>c.value),n=$("gn").value.trim();if(!n||!m.length)return toast("নাম দিন আর সদস্য বেছে নিন");
     const id="g_"+Date.now().toString(36);await setDoc(doc(db,"chats",id),{kind:"group",name:n,members:[S.uid,...m],last:Date.now(),lastText:""});o.remove();open(id)};
 }
 function open(id){
-  if(S.un)S.un();S.cur=id;S.msgs=[];ls("r_"+id,Date.now());
+  if(S.un)S.un();S.cur=id;S.msgs=[];S.pm=new Set();S.pf=false;S.rp=null;S.sel=null;S.emo=false;ls("r_"+id,Date.now());
   S.un=onSnapshot(query(collection(db,"chats",id,"messages"),orderBy("ts"),limit(300)),s=>{S.msgs=s.docs.map(d=>({id:d.id,...d.data()}));paint();ls("r_"+id,Date.now())});
   render();
 }
@@ -156,21 +231,38 @@ function head(){const c=S.chats[S.cur],h=$("hd");if(!c||!h)return;
   const ty=Object.entries(c.typing||{}).filter(([u,t])=>u!==S.uid&&Date.now()-t<4000).map(([u])=>nm(u));
   const o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null;
   h.innerHTML=ty.length?`<span class="typ">${esc(ty.join(", "))} টাইপ করছে <span class="dots"><span></span><span></span><span></span></span></span>`:
-    o?(isOn(o)?'<span style="color:#22c55e">● অনলাইন</span>':"○ অফলাইন")+(o.note?" · 💭 "+esc(o.note):""):c.members.length+" জন সদস্য"}
+    o?(isOn(o)?'<span style="color:#22c55e">● অনলাইন</span>':"○ অফলাইন"+(o.lastSeen?" · শেষ দেখা "+ago(o.lastSeen):""))+(o.note?" · 💭 "+esc(o.note):""):c.members.length+" জন সদস্য"}
+function rbar(){const r=$("rb");if(!r)return;r.innerHTML=S.rp?`<div class="rb">↩ <b>${esc(nm(S.rp.from))}</b> ${esc(S.rp.text.slice(0,60))}<button id="rx2">✕</button></div>`:"";if(S.rp)$("rx2").onclick=()=>{S.rp=null;rbar()}}
 function chat(){
   const c=S.chats[S.cur];if(!c)return;const p=$("chat");
-  if(!$("mb")){p.innerHTML=`<div class="top" style="background:var(--p)"><button class="bk" id="bk">←</button><div><div class="t" id="tt"></div><div class="s" id="hd"></div></div></div><div class="msgs" id="mb"></div><div class="comp"><input id="mi" placeholder="মেসেজ লিখুন…" autocomplete="off"><button class="p" id="sd">➤</button></div>`;
+  if(!$("mb")){
+    p.innerHTML=`<div class="top ch"><button class="bk ib" id="bk">←</button><div id="ca"></div><div><div class="t" id="tt"></div><div class="s" id="hd"></div></div></div><div class="msgs" id="mb"></div><div id="rb"></div><div id="em"></div><div class="comp"><button class="ib" id="eb">😊</button><input id="mi" placeholder="মেসেজ লিখুন…" autocomplete="off"><button class="sd" id="sd">➤</button></div>`;
     $("bk").onclick=()=>{if(S.un)S.un();S.un=null;S.cur=null;render()};
-    let lt=0;const send=async()=>{const i=$("mi"),t=i.value.trim();if(!t)return;i.value="";const ts=Date.now(),id=S.cur;
-      try{await addDoc(collection(db,"chats",id,"messages"),{from:S.uid,text:t,ts});await updateDoc(doc(db,"chats",id),{last:ts,lastText:nm(S.uid)+": "+t.slice(0,40),lastFrom:S.uid,["typing."+S.uid]:0})}catch(e){i.value=t}};
+    $("eb").onclick=()=>{S.emo=!S.emo;$("em").innerHTML=S.emo?'<div class="emo">'+["😀","😂","😍","🥰","😎","🤔","👍","🙏","🔥","🎉","😢","😡","❤️","💯","🤝","😴"].map(e=>`<button>${e}</button>`).join("")+"</div>":"";$("em").querySelectorAll("button").forEach(b=>b.onclick=()=>{$("mi").value+=b.textContent;$("mi").focus()})};
+    let lt=0;const send=async()=>{const i=$("mi"),t=i.value.trim();if(!t)return;i.value="";const ts=Date.now(),id=S.cur,d={from:S.uid,text:t,ts};if(S.rp)d.rp={f:S.rp.from,t:S.rp.text.slice(0,70)};S.rp=null;rbar();
+      try{await addDoc(collection(db,"chats",id,"messages"),d);await updateDoc(doc(db,"chats",id),{last:ts,lastText:nm(S.uid)+": "+t.slice(0,40),lastFrom:S.uid,["typing."+S.uid]:0})}catch(e){i.value=t;toast("পাঠানো যায়নি")}};
     $("sd").onclick=send;$("mi").onkeydown=e=>{if(e.key==="Enter")send()};
-    $("mi").oninput=()=>{if(Date.now()-lt>2000){lt=Date.now();updateDoc(doc(db,"chats",S.cur),{["typing."+S.uid]:Date.now()}).catch(()=>{})}}}
-  $("tt").textContent=title(c);head();paint();
+    $("mi").oninput=()=>{if(Date.now()-lt>2000){lt=Date.now();updateDoc(doc(db,"chats",S.cur),{["typing."+S.uid]:Date.now()}).catch(()=>{})}};
+  }
+  const o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null;
+  $("ca").innerHTML=c.kind==="dm"?av(title(c),isOn(o)):`<div class="av" style="background:${COL(c.name)}">👥</div>`;
+  $("tt").textContent=title(c);head();rbar();paint();
 }
 function paint(){
-  const b=$("mb");if(!b)return;const c=S.chats[S.cur]||{},bot=b.scrollHeight-b.scrollTop-b.clientHeight<100||!b.children.length;
-  b.innerHTML=S.msgs.length?S.msgs.map(m=>`<div class="b ${m.from===S.uid?"m":""}" data-m="${m.id}"><div class="n">${c.kind==="dm"?"":esc(nm(m.from))}</div>${esc(m.text)}<small>${new Date(m.ts).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"})}${m.from===S.uid?" · চেপে ধরে ডিলিট":""}</small></div>`).join(""):'<div class="empty">প্রথম মেসেজটা পাঠান 🙂</div>';
-  b.querySelectorAll(".b.m").forEach(e=>{let t;const id=e.dataset.m;e.onpointerdown=()=>t=setTimeout(()=>{if(confirm("মেসেজটা মুছবেন?"))deleteDoc(doc(db,"chats",S.cur,"messages",id))},700);e.onpointerup=e.onpointerleave=()=>clearTimeout(t)});
+  const b=$("mb");if(!b)return;const c=S.chats[S.cur]||{};
+  const bot=b.scrollHeight-b.scrollTop-b.clientHeight<120||!b.children.length;let ld="",h="";
+  if(!S.msgs.length)h='<div class="empty"><div style="font-size:40px">👋</div>প্রথম মেসেজটা আপনিই পাঠান</div>';
+  S.msgs.forEach(m=>{const mine=m.from===S.uid,d=dayl(m.ts);if(d!==ld){ld=d;h+=`<div class="day"><span>${d}</span></div>`}
+    const rx=m.rx||{},cnt={};Object.values(rx).forEach(e=>cnt[e]=(cnt[e]||0)+1);
+    h+=`<div class="b ${mine?"m":""}${S.pf&&!S.pm.has(m.id)?" new":""}" data-m="${m.id}">${!mine&&c.kind!=="dm"?`<div class="n">${esc(nm(m.from))}</div>`:""}${m.rp?`<div class="rp"><b>${esc(nm(m.rp.f))}</b> ${esc(m.rp.t)}</div>`:""}<span>${esc(m.text)}</span><small>${tm(m.ts)}</small>${Object.keys(cnt).length?`<div class="rxs">${Object.entries(cnt).map(([e,n])=>`<i class="${rx[S.uid]===e?"my":""}">${e}${n>1?n:""}</i>`).join("")}</div>`:""}</div>`;
+    if(S.sel===m.id)h+=`<div class="acts ${mine?"r":""}">${["👍","❤️","😂","😮","😢","🔥"].map(e=>`<button data-e="${e}" data-m="${m.id}">${e}</button>`).join("")}<button data-a="rp" data-m="${m.id}">↩</button><button data-a="cp" data-m="${m.id}">📋</button>${mine?`<button data-a="dl" data-m="${m.id}">🗑</button>`:""}</div>`});
+  S.msgs.forEach(m=>S.pm.add(m.id));S.pf=true;b.innerHTML=h;
+  b.querySelectorAll(".b").forEach(e=>e.onclick=()=>{S.sel=S.sel===e.dataset.m?null:e.dataset.m;paint()});
+  b.querySelectorAll(".acts button").forEach(x=>x.onclick=()=>{const id=x.dataset.m,m=S.msgs.find(z=>z.id===id),ref=doc(db,"chats",S.cur,"messages",id);S.sel=null;
+    if(x.dataset.e){const my=(m.rx||{})[S.uid];updateDoc(ref,{["rx."+S.uid]:my===x.dataset.e?deleteField():x.dataset.e}).catch(()=>toast("রিঅ্যাকশন হয়নি"))}
+    else if(x.dataset.a==="rp"){S.rp=m;rbar();$("mi").focus();paint()}
+    else if(x.dataset.a==="cp"){try{navigator.clipboard.writeText(m.text);toast("📋 কপি হয়েছে")}catch(e){}paint()}
+    else if(x.dataset.a==="dl"){if(confirm("মেসেজটা মুছবেন?"))deleteDoc(ref);else paint()}});
   if(bot)b.scrollTop=b.scrollHeight;
 }
 
@@ -197,24 +289,46 @@ function mkFab(){
 
 // ---- Admin ----
 function adminUI(){
-  const o=document.createElement("div");o.className="ov";
-  o.innerHTML=`<h2>🔐 এডমিন প্যানেল</h2><input id="ap" type="password" placeholder="পাসওয়ার্ড"><div class="err" id="ae"></div><button class="p" id="al">লগইন</button><button id="ac">বন্ধ করুন</button>`;
-  document.body.appendChild(o);$("ac").onclick=()=>o.remove();
-  $("al").onclick=async()=>{try{await signInWithEmailAndPassword(aAuth,ADMIN_EMAIL,$("ap").value);panel(o)}catch(e){$("ae").textContent="পাসওয়ার্ড ভুল"}};
+  if(document.querySelector(".ov.adm"))return;
+  const o=document.createElement("div");o.className="ov adm";
+  o.innerHTML=`<h2>🔐 এডমিন প্যানেল</h2><input id="ap" type="password" placeholder="এডমিন পাসওয়ার্ড"><div class="err" id="ae"></div><button class="p" id="al">লগইন</button><button id="ac">বন্ধ করুন</button>`;
+  document.body.appendChild(o);$("ac").onclick=()=>o.remove();$("ap").focus();
+  const go=async()=>{$("al").disabled=true;try{await signInWithEmailAndPassword(aAuth,ADMIN_EMAIL,$("ap").value);panel(o)}catch(e){$("ae").textContent="পাসওয়ার্ড ভুল";$("al").disabled=false}};
+  $("al").onclick=go;$("ap").onkeydown=e=>{if(e.key==="Enter")go()};
 }
 function panel(o){
-  o.innerHTML=`<h2>এডমিন প্যানেল</h2><b>নতুন ইউজার আইডি</b><input id="cn" placeholder="নাম"><input id="cp" placeholder="ফোন নাম্বার" inputmode="tel"><input id="ca" placeholder="বয়স" inputmode="numeric"><button class="p" id="cc">তৈরি করুন</button><div class="err" id="ce"></div>
-  <b>সব ইউজার</b><div style="overflow-x:auto;max-width:100%"><table id="tb"></table></div><button id="ac">বন্ধ করুন</button>`;
-  $("ac").onclick=()=>o.remove();
-  $("cc").onclick=async()=>{const n=$("cn").value.trim(),p=$("cp").value.replace(/\D/g,""),a=+$("ca").value;if(!n||!p||!a){$("ce").textContent="সব ঘর পূরণ করুন";return}
-    try{await setDoc(doc(aDb,"invites",p),{name:n,age:a,uid:null,createdAt:Date.now()});$("cn").value=$("cp").value=$("ca").value="";$("ce").textContent=""}catch(e){$("ce").textContent="হয়নি"}};
-  let inv=[],us={};const draw=()=>{$("tb").innerHTML="<tr><th>নাম</th><th>ফোন</th><th>বয়স</th><th>স্ট্যাটাস</th><th></th></tr>"+inv.map(v=>{const u=v.uid&&us[v.uid];
-    return `<tr><td>${esc(v.name)}</td><td>${esc(v.id)}</td><td>${esc(v.age)}</td><td>${u?(u.banned?"🚫 ব্যান":isOn(u)?"🟢 অনলাইন":"⚪ অফলাইন"):v.uid?"?":"⏳ ঢোকেনি"}</td>
-    <td>${u?`<button data-b="${v.uid}" data-v="${u.banned?0:1}">${u.banned?"আনব্যান":"ব্যান"}</button> `:""}${v.uid?`<button data-r="${v.id}" data-u="${v.uid}">ডিভাইস রিসেট</button> `:""}<button data-d="${v.id}">✕</button></td></tr>`}).join("");
-    $("tb").querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>updateDoc(doc(aDb,"users",b.dataset.b),{banned:b.dataset.v==="1"}));
-    $("tb").querySelectorAll("[data-r]").forEach(b=>b.onclick=async()=>{if(!confirm("এই ইউজারের ডিভাইস রিসেট করবেন?"))return;await deleteDoc(doc(aDb,"users",b.dataset.u));await updateDoc(doc(aDb,"invites",b.dataset.r),{uid:null})});
-    $("tb").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{if(confirm("মুছবেন?"))deleteDoc(doc(aDb,"invites",b.dataset.d))})};
-  onSnapshot(collection(aDb,"invites"),s=>{inv=s.docs.map(d=>({id:d.id,...d.data()}));if($("tb"))draw()});
-  onSnapshot(collection(aDb,"users"),s=>{us={};s.docs.forEach(d=>us[d.id]=d.data());if($("tb"))draw()});
+  o.innerHTML=`<h2>🛡 এডমিন প্যানেল</h2><div class="cbox"><b>➕ নতুন ইউজার তৈরি</b><input id="cn" placeholder="নাম"><input id="cp" placeholder="ফোন নাম্বার" inputmode="tel"><input id="ca" placeholder="বয়স" inputmode="numeric"><div style="display:flex;gap:8px"><input id="cw" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)"><button id="cg" type="button">🎲</button></div><button class="p" id="cc">তৈরি করুন</button><div class="err" id="ce"></div></div>
+  <b>👥 সব ইউজার</b><div style="overflow-x:auto"><table id="tb"></table></div><button id="ac">বন্ধ করুন</button>`;
+  $("ac").onclick=()=>o.remove();$("cg").onclick=()=>{$("cw").value=Math.random().toString(36).slice(2,10)};
+  $("cc").onclick=async()=>{
+    const n=$("cn").value.trim().replace(/\s+/g," "),ph=en($("cp").value).replace(/\D/g,""),a=+en($("ca").value),pw=$("cw").value.trim(),e=$("ce");
+    e.style.color="";if(!n||!ph||!a||pw.length<6){e.textContent="সব ঘর পূরণ করুন (পাসওয়ার্ড কমপক্ষে ৬ অক্ষর)";return}
+    const key=n.toLowerCase().replace(/\//g,"_");$("cc").disabled=true;
+    try{
+      if((await getDoc(doc(aDb,"lookup",key))).exists())throw "এই নামে আগেই একজন আছেন";
+      let code,uid;
+      for(let i=0;i<6&&!uid;i++){code=String(Math.floor(100000+Math.random()*900000));
+        try{uid=(await createUserWithEmailAndPassword(cAuth,code+"@qurio.app",pw)).user.uid}catch(x){if(x.code!=="auth/email-already-in-use")throw x}}
+      if(!uid)throw "আইডি বানানো যায়নি, আবার চেষ্টা করুন";
+      await signOut(cAuth);
+      await setDoc(doc(aDb,"users",uid),{name:n,code,banned:false,online:false,lastSeen:0,note:"",deviceId:null});
+      await setDoc(doc(aDb,"secrets",uid),{phone:ph,age:a,password:pw,code});
+      await setDoc(doc(aDb,"lookup",key),{code});
+      $("cn").value=$("cp").value=$("ca").value=$("cw").value="";e.style.color="#22c55e";e.textContent="✅ তৈরি হয়েছে — আইডি: "+code+" | পাসওয়ার্ড: "+pw;
+    }catch(x){e.textContent=typeof x==="string"?x:x.code==="auth/weak-password"?"পাসওয়ার্ড দুর্বল":"হয়নি ("+(x.code||x.message)+")"}
+    $("cc").disabled=false;
+  };
+  let us={},se={};
+  const draw=()=>{const t=$("tb");if(!t)return;
+    t.innerHTML="<tr><th>আইডি</th><th>নাম</th><th>ফোন</th><th>বয়স</th><th>পাসওয়ার্ড</th><th>স্ট্যাটাস</th><th></th></tr>"+Object.keys(us).sort((x,y)=>us[x].name.localeCompare(us[y].name)).map(id=>{const u=us[id],s=se[id]||{};
+      return `<tr><td><b>${esc(u.code)}</b></td><td>${esc(u.name)}</td><td>${esc(s.phone||"")}</td><td>${esc(s.age||"")}</td><td><span class="pwtxt">${esc(s.password||"")}</span></td>
+      <td>${u.banned?"🚫 ব্যান":isOn(u)?"🟢 অনলাইন":"⚪ অফলাইন"}${u.deviceId?" 📱":""}</td>
+      <td><button data-b="${id}" data-v="${u.banned?0:1}">${u.banned?"আনব্যান":"ব্যান"}</button> <button data-r="${id}">ডিভাইস রিসেট</button> <button data-d="${id}">🗑</button></td></tr>`}).join("");
+    t.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>updateDoc(doc(aDb,"users",b.dataset.b),{banned:b.dataset.v==="1"}));
+    t.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(confirm("ডিভাইস রিসেট করবেন? ইউজার নতুন ফোনে ঢুকতে পারবে।"))updateDoc(doc(aDb,"users",b.dataset.r),{deviceId:null})});
+    t.querySelectorAll("[data-d]").forEach(b=>b.onclick=async()=>{const id=b.dataset.d;if(!confirm("ইউজারটা মুছে ফেলবেন?"))return;
+      await deleteDoc(doc(aDb,"lookup",us[id].name.toLowerCase().replace(/\//g,"_"))).catch(()=>{});await deleteDoc(doc(aDb,"secrets",id));await deleteDoc(doc(aDb,"users",id))})};
+  onSnapshot(collection(aDb,"users"),s=>{us={};s.docs.forEach(d=>us[d.id]=d.data());draw()});
+  onSnapshot(collection(aDb,"secrets"),s=>{se={};s.docs.forEach(d=>se[d.id]=d.data());draw()});
 }
 </script></body></html>
