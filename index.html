@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="bn"><head><meta charset="utf-8"><title>Qurio</title>
+<html lang="bn"><head><meta charset="utf-8"><title>Qurio</title><link rel="icon" href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjmybSnrMdAYnK57R14LGDX_hYGSkGV-br-B9wDKZFiGp27G3svSM29-59rOQzG8e6-eWqeiaE95WYZpURKYoFCoZtZ5EUMwD9-N65Ruw66KcveRAWRT9jE8V4h8OroCFKgr_DtcNqm49bOvwMV4CZ4MX6iTNqzaZg4NEd-RmySfE2UAIonN3s7TKKFbjU/s320/1000026956.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
 :root{--bg:#0a0d16;--p:#111624;--p2:#171d30;--ink:#eef0f8;--mute:#8790aa;--line:#212a45;--acc:#8b7cff;--them:#1b2236;--g:linear-gradient(135deg,#7c3aed,#3b82f6);--sh:0 10px 30px rgba(0,0,0,.35)}
@@ -92,6 +92,7 @@ table{border-collapse:collapse;font-size:13px;width:100%}td,th{border-bottom:1px
 .top{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .cbox{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:var(--p2);border:1px solid var(--line)}
 .ov.adm>*{max-width:980px}.pwtxt{font-family:monospace;background:var(--them);padding:2px 6px;border-radius:6px}
+.ov{z-index:70}.q img,.big0 img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 </style></head><body>
 <div id="splash"><div class="big0">Q</div><div class="s">লোড হচ্ছে…</div></div><div id="app"><div id="list" class="pane"></div><div id="chat" class="pane"></div></div>
 <script type="module">
@@ -117,7 +118,7 @@ document.documentElement.dataset.t=ls("theme")||"dark";
 const theme=()=>{const t=document.documentElement.dataset.t==="dark"?"light":"dark";document.documentElement.dataset.t=t;ls("theme",t)};
 const isOn=u=>u&&Date.now()-(u.lastSeen||0)<70000;
 const nm=i=>(S.users[i]||{}).name||"অজানা";
-const QB=()=>LOGO?`<img src="${esc(LOGO)}" alt="Q">`:"Q";
+const QB=()=>LOGO?`<img src="${esc(LOGO)}" alt="Q" onerror="this.parentNode.textContent='Q'">`:"Q";
 
 // ---- sound ----
 let ac=null;const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}};
@@ -126,7 +127,7 @@ function beep(){if(!ac)return;[880,1175].forEach((f,i)=>{const o=ac.createOscill
 
 // ---- auth ----
 document.addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("button");if(!b||b.disabled)return;const r=b.getBoundingClientRect(),s=document.createElement("i"),z=Math.max(r.width,r.height);s.className="rip";s.style.cssText=`width:${z}px;height:${z}px;left:${e.clientX-r.left-z/2}px;top:${e.clientY-r.top-z/2}px`;b.appendChild(s);setTimeout(()=>s.remove(),500)});
-let LERR=()=>{};
+let LERR=()=>{};{const sb=document.querySelector("#splash .big0");if(sb&&LOGO)sb.innerHTML=QB()}
 onAuthStateChanged(auth,async u=>{
   if(!u){S.uid=null;const sp=$("splash");if(sp)sp.remove();loginUI();return}
   S.uid=u.uid;
@@ -145,7 +146,7 @@ function loginUI(){
   if($("login"))return;
   const o=document.createElement("div");o.className="lg";o.id="login";
   o.innerHTML=`<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
-  <div class="card"><button class="q big" id="qa" title="এডমিন">Q</button><h1>Qurio</h1><p>বন্ধুদের সাথে আড্ডা, দ্রুত আর নিরাপদে</p>
+  <div class="card"><button class="q big" id="qa" title="এডমিন">${QB()}</button><h1>Qurio</h1><p>বন্ধুদের সাথে আড্ডা, দ্রুত আর নিরাপদে</p>
   <div class="f"><input id="ln" placeholder=" " autocomplete="username"><label>নাম অথবা আইডি নাম্বার</label></div>
   <div class="f pw"><input id="lp" type="password" placeholder=" " autocomplete="current-password"><label>পাসওয়ার্ড</label><button class="eye" id="ey" type="button">👁</button></div>
   <div class="err" id="le"></div><button class="go" id="lb"><span>ঢুকুন →</span></button>
@@ -192,7 +193,7 @@ function render(){
   if(!S.me){$("list").innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div>';return}
   if(S.me.banned){A.innerHTML=`<div class="empty" style="grid-column:1/-1;margin:auto"><div style="font-size:52px">🚫</div>আপনার অ্যাকাউন্ট ব্যান করা হয়েছে</div>`;return}
   A.className=S.cur?"c":"";list();
-  if(S.cur)chat();else $("chat").innerHTML=`<div class="empty" style="margin:auto"><div class="big0">Q</div><div class="t">Qurio-তে স্বাগতম</div><div>একটা চ্যাট বেছে নিন বা বন্ধুর সাথে কথা শুরু করুন</div></div>`;
+  if(S.cur)chat();else $("chat").innerHTML=`<div class="empty" style="margin:auto"><div class="big0">${QB()}</div><div class="t">Qurio-তে স্বাগতম</div><div>একটা চ্যাট বেছে নিন বা বন্ধুর সাথে কথা শুরু করুন</div></div>`;
 }
 function list(){
   const p=$("list"),sc0=(p.querySelector(".list")||{}).scrollTop||0,had=document.activeElement&&document.activeElement.id==="sq",q=S.q.toLowerCase();
@@ -201,7 +202,7 @@ function list(){
   const ch=ids.map(id=>{const c=S.chats[id],o=c.kind==="dm"?S.users[c.members.find(m=>m!==S.uid)]:null,nw=c.lastFrom&&c.lastFrom!==S.uid&&c.last>(+ls("r_"+id)||0)&&S.cur!==id;
     return `<div class="row ${S.cur===id?"on":""}" data-c="${id}">${c.kind==="dm"?av(title(c),isOn(o)):`<div class="av" style="background:${COL(c.name)}">👥</div>`}<div><div class="t">${esc(title(c))}</div><div class="s">${esc(c.lastText||"নতুন চ্যাট")}</div></div><div class="meta">${c.last?tm(c.last):""}${nw?'<span class="bd">নতুন</span>':""}</div></div>`}).join("")||'<div class="empty">কোনো চ্যাট নেই।<br>"বন্ধুরা" ট্যাব থেকে শুরু করুন</div>';
   const fr=ppl.map(i=>{const u=S.users[i];return `<div class="row" data-u="${i}">${av(u.name,isOn(u))}<div><div class="t">${esc(u.name)}</div><div class="s">${u.note?"💭 "+esc(u.note):isOn(u)?"🟢 অনলাইন":"শেষ দেখা "+(ago(u.lastSeen)||"অনেক আগে")}</div></div></div>`}).join("")||'<div class="empty">কেউ নেই</div>';
-  p.innerHTML=`<div class="top"><span class="lg2">Qurio</span><button class="q" id="adm" title="এডমিন">Q</button><span class="sp"></span><button class="ib" id="gp">👥＋</button><button class="ib" id="th">🌓</button><button class="ib" id="lo" title="লগআউট">⎋</button></div>
+  p.innerHTML=`<div class="top"><span class="lg2">Qurio</span><button class="q" id="adm" title="এডমিন">${QB()}</button><span class="sp"></span><button class="ib" id="gp">👥＋</button><button class="ib" id="th">🌓</button><button class="ib" id="lo" title="লগআউট">⎋</button></div>
   <div class="me" id="mc">${av(S.me.name,true)}<div><div class="t">${esc(S.me.name)}</div><div class="s">ID: ${esc(S.me.code||"—")} ${S.me.note?"· 💭 "+esc(S.me.note):"· ✎ নোট লিখুন"}</div></div></div>
   <div class="sr"><input id="sq" placeholder="🔍 খুঁজুন…" value="${esc(S.q)}" autocomplete="off"></div>
   <div class="tabs"><button class="${S.tab==="c"?"on":""}" id="t1">💬 চ্যাট</button><button class="${S.tab==="f"?"on":""}" id="t2">👤 বন্ধুরা (${ppl.length})</button></div>
